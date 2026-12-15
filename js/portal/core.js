@@ -212,3 +212,9 @@ P.boot = () => { P.db = load(); try { P.me = JSON.parse(sessionStorage.getItem('
     if (fromEmail && data.session) { P.setPw = true; history.replaceState(null, '', location.pathname) }
     else if (data.session && !(P.me && !P.me.live)) await adopt(data.session);
     render() }).catch(() => { P.checking = false; render() }) };
+
+// Accessibility: a <select> without a label gets its first option's text (e.g. "All statuses") as its accessible name.
+(() => {
+  const fix = root => { root.matches && root.matches('.tw') && root.setAttribute('tabindex', '0'); root.querySelectorAll && root.querySelectorAll('.tw:not([tabindex])').forEach(t => t.setAttribute('tabindex', '0')); (root.querySelectorAll ? root.querySelectorAll('select:not([aria-label]):not([aria-labelledby])') : []).forEach(s => { if (s.labels && s.labels.length) return; const o = s.options[0]; s.setAttribute('aria-label', (o && o.textContent.trim()) || 'Select') }) };
+  new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => n.nodeType === 1 && fix(n)))).observe(document.documentElement, { childList: true, subtree: true });
+})();

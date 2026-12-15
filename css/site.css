@@ -161,8 +161,8 @@ html[lang=ko] .phero h1{line-height:1.15}
 .tbl{width:100%;border-collapse:collapse;margin-top:34px;font-size:15px}
 .tbl th,.tbl td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--lineD)}
 .tbl th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
-.verify{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(242,180,90,.2);color:var(--acc-ink);font-size:12px;font-weight:600;white-space:nowrap}
-.dark .verify{color:var(--acc2)}
+.verify{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(242,180,90,.2);color:var(--acc2);font-size:12px;font-weight:600;white-space:nowrap}
+.light .verify,.sec.light .verify,.paper .verify{color:#6b4300}
 .faq details{border-top:1px solid var(--lineD);padding:20px 0}
 .faq details:last-child{border-bottom:1px solid var(--lineD)}
 .faq summary{cursor:pointer;font-size:19px;font-weight:600;letter-spacing:-.02em;list-style:none;display:flex;justify-content:space-between;gap:20px}

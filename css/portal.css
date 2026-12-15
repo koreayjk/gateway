@@ -10,14 +10,14 @@ body.portal{background:#F1F2F6;color:var(--ink)}
 .side a.nv:hover{background:rgba(255,255,255,.07);color:#fff}
 .side a.nv.on{background:rgba(242,180,90,.16);color:var(--acc2)}
 .side a.nv .bd{margin-left:auto;background:var(--acc);color:#1b1305;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
-.side .grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6c7080;padding:16px 12px 6px}
+.side .grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8fa3;padding:16px 12px 6px}
 .side .me{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;font-size:13px}
 .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#c7783a);color:#1b1305;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .av.sm{width:28px;height:28px;font-size:12px}
 .main{min-width:0}
 .top{display:flex;align-items:center;gap:14px;padding:16px 32px;background:rgba(241,242,246,.85);backdrop-filter:blur(14px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--lineD)}
 .top h1{font-size:22px;letter-spacing:-.03em;font-family:var(--display);flex:1}
-.top .lang{border-color:var(--lineD)}.top .lang button{color:var(--mute)}.top .lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.top .lang{border-color:var(--lineD)}.top .lang button{color:#5d616d}.top .lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;background:#e8eaf1;color:#444a5c}
 .chip.ok{background:#dcf3e8;color:#17794f}.chip.warn{background:#fcefd2;color:#8a5a0b}.chip.bad{background:#fbe0de;color:#a52d26}.chip.acc{background:var(--ink);color:var(--acc2)}.chip.blue{background:#e1e8ff;color:#2d4ab8}
 .view{padding:28px 32px 90px;max-width:1360px}
@@ -30,7 +30,7 @@ body.portal{background:#F1F2F6;color:var(--ink)}
 .kpi small{color:var(--mute);font-size:12.5px;font-weight:600}
 .kpi b{display:block;font-family:var(--display);font-size:36px;letter-spacing:-.04em;margin-top:6px;line-height:1}
 .kpi em{font-style:normal;font-size:12px;font-weight:600;margin-left:6px}
-.kpi em.up{color:var(--ok)}.kpi em.dn{color:var(--bad)}
+.kpi em.up{color:#17794f}.kpi em.dn{color:#b3342c}
 .kpi svg.sp{position:absolute;right:0;bottom:0;width:55%;height:46px;opacity:.9}
 .row{display:flex;align-items:center;gap:12px}
 .row.sp{justify-content:space-between}
