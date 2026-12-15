@@ -1,25 +1,19 @@
-# Supabase CLI configuration (local development with `supabase start`; the hosted project
-# is configured in the dashboard, mirroring these settings). Only non-default values are set.
-project_id = "cornerstone"
+# Supabase project "gateway" (ref gvgduqmqcducfqlzbbei). A NEW project — never share with other apps.
+project_id = "gvgduqmqcducfqlzbbei"
 
 [auth]
-site_url = "http://localhost:4173/portal/"
-additional_redirect_urls = ["https://koreayjk.github.io/cornerstone/portal/"]
-# Invitation-only: nobody can create an account themselves.
+# Invitation only: the office creates accounts through the invite-user Edge Function.
 enable_signup = false
+site_url = "https://koreayjk.github.io/gateway/portal/"      # [확인] update when the final domain is connected
+additional_redirect_urls = ["http://localhost:4173/portal/"]
 
 [auth.email]
 enable_signup = false
 
-# One template per email type; each picks en/ko/zh/es from user_metadata.lang.
 [auth.email.template.invite]
-subject = "Cornerstone Family Portal — invitation · 초대 · 邀请 · invitación"
+subject = "Gateway Asia ADVANCE — 초대 · invitation"
 content_path = "./supabase/templates/invite.html"
 
-[auth.email.template.magic_link]
-subject = "Cornerstone Family Portal — sign-in link · 로그인 · 登录 · inicio de sesión"
-content_path = "./supabase/templates/magic_link.html"
-
 [auth.email.template.recovery]
-subject = "Cornerstone Family Portal — reset password · 비밀번호 재설정 · 重置密码 · restablecer contraseña"
+subject = "Gateway Asia ADVANCE — 비밀번호 재설정 · reset password"
 content_path = "./supabase/templates/recovery.html"

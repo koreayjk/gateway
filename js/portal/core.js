@@ -130,7 +130,7 @@ function badge(id) { const r = P.me.role; if (r === 'admin') { if (id === 'admis
   if (r === 'professor' && id === 'courses') return P.db.subs.filter(u => P.db.offs.find(o => o.id === P.db.assigns.find(a => a.id === u.a).off).prof === P.me.id && u.score == null).length;
   if (r === 'student' && id === 'assignments') return P.db.assigns.filter(a => a.pub && Q.mine(P.me.id).includes(a.off) && a.due > NOW && !P.db.subs.some(u => u.a === a.id && u.sid === P.me.id)).length; return 0 }
 function shell(title, body, active) {
-  const r = P.me.role, nav = NAV[r], name = r === 'admin' ? T('행정실', 'Academic office') : r === 'professor' ? Q.pname(P.me.id) : Q.sname(P.me.id);
+  const r = P.me.role, nav = NAV[r], name = P.me.live && P.me.name ? P.me.name : r === 'admin' ? T('행정실', 'Academic office') : r === 'professor' ? Q.pname(P.me.id) : Q.sname(P.me.id);
   const side = nav.map(n => { if (n[0] === '@') return `<div class="grp">${T(n[1], n[2])}</div>`; const b = badge(n[0]); return `<a class="nv${n[0] === active ? ' on' : ''}" href="#/${n[0]}"${n[0] === active ? ' aria-current="page"' : ''}>${ico(n[3])}<span>${T(n[1], n[2])}</span>${b ? `<span class="bd">${b}</span>` : ''}</a>` }).join('');
   const tabs = TABS[r].map(id => { const n = nav.find(x => x[0] === id); return `<a href="#/${id}" class="${id === active ? 'on' : ''}">${ico(n[3])}<span>${T(n[1], n[2])}</span></a>` }).join('');
   return `<div class="app"><aside class="side" aria-label="Menu"><a class="brand" href="../"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>${side}
@@ -151,7 +151,7 @@ function loginView() {
 <a class="brand" href="../" style="position:absolute;left:36px;top:30px"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>
 <h2 class="d">${T('강의실이<br>어디든, 같은 교실.', 'Wherever you are,<br>one classroom.')}</h2><p class="lead" style="color:#cfd2dc">${T('학생·교수·행정실이 함께 쓰는 통합 학사·강의 시스템', 'One academic system for students, faculty and the office')}</p></div>
 <div class="card"><div class="box"><h1 class="d" style="font-size:30px;color:var(--ink)">${T('포털 로그인', 'Portal sign-in')}</h1><p class="mute sm" style="margin:8px 0 18px">${T('초대받은 계정으로만 로그인합니다. (공개 가입 없음)', 'Invitation-only accounts. No public sign-up.')}</p>
-<form class="frm" data-submit="loginReal"><label class="fl">${T('이메일', 'Email')}<input class="in" type="email" autocomplete="username" disabled placeholder="name@example.org"></label><label class="fl">${T('비밀번호', 'Password')}<input class="in" type="password" autocomplete="current-password" disabled></label><button class="btn dk" disabled>${T('로그인 (2단계에서 연결)', 'Sign in (connected in phase 2)')}</button></form>
+<form class="frm" data-submit="loginReal"><label class="fl">${T('이메일', 'Email')}<input class="in" type="email" name="email" autocomplete="username" required placeholder="name@example.org"></label><label class="fl">${T('비밀번호', 'Password')}<input class="in" type="password" name="pw" autocomplete="current-password" required></label><button class="btn dk" ${P.sb ? '' : 'disabled'}>${P.checking ? T('확인 중…', 'Checking…') : T('로그인', 'Sign in')}</button><button type="button" class="btn xs line" data-act="forgot" ${P.sb ? '' : 'disabled'}>${T('비밀번호를 잊으셨나요?', 'Forgot password?')}</button>${P.msg ? `<div class="callout">${esc(P.msg)}</div>` : ''}</form>
 <div class="row" style="margin:22px 0 4px"><hr style="flex:1;border:0;border-top:1px solid var(--lineD)"><span class="xs mute">${T('데모 체험 — 가짜 데이터', 'Try the demo — fake data')}</span><hr style="flex:1;border:0;border-top:1px solid var(--lineD)"></div>
 <button class="roleb" data-act="demo" data-role="student"><span class="av">${T('학', 'S')}</span><div><b>${T('학생으로 체험', 'Student')}</b><span>${T('강의 시청 · 과제 · 시험 · 성적', 'Lectures · reports · exams · grades')}</span></div></button>
 <button class="roleb" data-act="demo" data-role="professor"><span class="av">${T('교', 'F')}</span><div><b>${T('교수로 체험', 'Faculty')}</b><span>${T('강의 구성 · 채점 · 시험 출제 · 성적부', 'Lessons · grading · exams · gradebook')}</span></div></button>
@@ -160,8 +160,13 @@ function loginView() {
 }
 
 /* ---------- router + actions ---------- */
+function setPwView() {
+  return `<div class="login" style="grid-template-columns:1fr"><div class="card"><div class="box"><h1 class="d" style="font-size:28px;color:var(--ink)">${T('비밀번호 설정', 'Set your password')}</h1><p class="mute sm" style="margin:8px 0 18px">${T('처음 로그인하거나 비밀번호를 재설정합니다. 8자 이상.', 'First sign-in or password reset. At least 8 characters.')}</p><form class="frm" data-submit="savePw"><label class="fl">${T('새 비밀번호', 'New password')}<input class="in" type="password" name="pw" minlength="8" autocomplete="new-password" required></label><button class="btn dk">${T('저장하고 시작', 'Save and continue')}</button>${P.msg ? `<div class="callout">${esc(P.msg)}</div>` : ''}</form></div></div></div>`;
+}
 function render() {
   const app = $('#app'); P.close();
+  const bar = $('.demo-bar span'); if (bar) bar.textContent = P.me && P.me.live ? T('실제 계정으로 로그인됨 — 학사 데이터(과목·성적 등)는 3단계부터 실제 연결되며 지금은 데모 데이터입니다', 'Signed in with a real account — academic data (courses, grades…) is demo data until phase 3') : T('데모 모드 — 모든 데이터는 가짜이며 이 브라우저에만 저장됩니다', 'Demo mode: fake data, stored in this browser only');
+  if (P.setPw) { app.innerHTML = setPwView(); return }
   if (!P.me) { app.innerHTML = loginView(); document.title = 'Portal · Gateway Asia ADVANCE'; return }
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); if (!parts.length) parts.push('dashboard'); P.route = parts;
   const V = P.V[P.me.role][parts[0]] || P.V[P.me.role].dashboard; const r = V(parts.slice(1));
@@ -179,11 +184,28 @@ Object.assign(P.ACT, {
   close: () => P.close(),
   lang: el => { P.lang = el.dataset.l; try { localStorage.setItem('gw.lang', P.lang) } catch (e) {} if (P.me && !P.db.seededLang) { /* seed strings stay in the language they were created in; labels re-render */ } document.documentElement.lang = P.lang; render() },
   demo: el => { const role = el.dataset.role; P.me = { role, id: role === 'student' ? P.db.students[0].id : role === 'professor' ? 'P01' : 'admin' }; try { sessionStorage.setItem('gw.me', JSON.stringify(P.me)) } catch (e) {} location.hash = '#/dashboard'; render() },
-  logout: () => { P.me = null; try { sessionStorage.removeItem('gw.me') } catch (e) {} history.replaceState(null, '', location.pathname); render() },
+  logout: () => { if (P.me && P.me.live && P.sb) P.sb.auth.signOut(); P.me = null; try { sessionStorage.removeItem('gw.me') } catch (e) {} history.replaceState(null, '', location.pathname); render() },
   reset: () => { try { localStorage.removeItem('gw.demo.v1') } catch (e) {} P.db = seed(); save(); toast(T('데모 데이터를 초기화했습니다', 'Demo data reset')); render() },
-  loginReal: () => toast(T('실제 로그인은 2단계(Supabase)에서 연결됩니다', 'Real sign-in arrives in phase 2 (Supabase)'))
+  loginReal: async f => { const d = new FormData(f); P.msg = ''; try { const { data, error } = await P.sb.auth.signInWithPassword({ email: d.get('email').trim(), password: d.get('pw') });
+      if (error) { P.msg = T('이메일 또는 비밀번호가 올바르지 않습니다.', 'Wrong email or password.'); return render() } await adopt(data.session); if (P.me) { location.hash = '#/dashboard'; } render() } catch (e) { P.msg = T('연결할 수 없습니다. 잠시 후 다시 시도해 주세요.', 'Could not connect. Please try again.'); render() } },
+  forgot: async () => { const em = ($('input[name=email]') || {}).value; if (!em) return toast(T('이메일을 먼저 입력해 주세요', 'Enter your email first')); try { await P.sb.auth.resetPasswordForEmail(em.trim(), { redirectTo: location.origin + location.pathname }) } catch (e) {} toast(T('계정이 있다면 재설정 메일이 발송됩니다', 'If the account exists, a reset email is on its way')) },
+  savePw: async f => { const pw = new FormData(f).get('pw'); const { error } = await P.sb.auth.updateUser({ password: pw }); if (error) { P.msg = T('비밀번호를 저장하지 못했습니다 (8자 이상, 너무 단순하지 않게).', 'Could not save the password (8+ characters, not too simple).'); return render() }
+    P.msg = ''; P.setPw = false; history.replaceState(null, '', location.pathname); const { data } = await P.sb.auth.getSession(); await adopt(data.session); location.hash = '#/dashboard'; render() }
 });
+// real account -> role from the profiles table (RLS: you can read your own row while active).
+// Views still show demo data under that role until phase 3.
+async function adopt(session) {
+  P.me = null; if (!session) return;
+  const { data: pr } = await P.sb.from('profiles').select('role, full_name, full_name_ko, email, lang, active').eq('id', session.user.id).maybeSingle();
+  if (!pr) { P.msg = T('이 계정에는 포털 권한이 없습니다. 행정실에 문의하세요.', 'This account has no portal access. Please contact the office.'); await P.sb.auth.signOut(); return }
+  P.me = { role: pr.role, live: true, uid: session.user.id, email: pr.email, name: P.lang === 'ko' ? (pr.full_name_ko || pr.full_name) : pr.full_name, id: pr.role === 'student' ? P.db.students[0].id : pr.role === 'professor' ? 'P01' : 'admin' };
+}
 document.documentElement.lang = P.lang;
 P.boot = () => { P.db = load(); try { P.me = JSON.parse(sessionStorage.getItem('gw.me')) } catch (e) {}
-  const h = location.hash.replace('#', ''); if (!P.me && /^(student|professor|admin)$/.test(h)) { P.pre = h }
-  render() };
+  const hash = location.hash, fromEmail = /access_token=/.test(hash) && /type=(invite|recovery)/.test(hash);
+  if (fromEmail) P.checking = true; render(); // show the demo login at once; real auth is checked in the background
+  if (typeof getSupabase !== 'function') return;
+  getSupabase().then(async sb => { P.sb = sb; const { data } = await sb.auth.getSession(); P.checking = false;
+    if (fromEmail && data.session) { P.setPw = true; history.replaceState(null, '', location.pathname) }
+    else if (data.session && !(P.me && !P.me.live)) await adopt(data.session);
+    render() }).catch(() => { P.checking = false; render() }) };
