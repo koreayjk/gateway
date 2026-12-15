@@ -13,3 +13,4 @@ psql -f supabase/tests/rls_test_academic.sql
 psql -f supabase/tests/rls_test_content.sql
 psql -f supabase/tests/rls_test_assignments.sql
 psql -f supabase/tests/rls_test_exams.sql
+psql -f supabase/tests/rls_test_gradebook.sql
