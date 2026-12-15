@@ -12,7 +12,7 @@
   --ok:#2FB27A; --warn:#E0A030; --bad:#E5584F;
   --display:'Inter Tight','Pretendard Variable',Pretendard,system-ui,sans-serif;
   --text:'Inter','Pretendard Variable',Pretendard,system-ui,sans-serif;
-  --ease:cubic-bezier(.22,.61,.12,1);
+  --ease:cubic-bezier(.23,1,.32,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -41,7 +41,7 @@ k,e{display:inline}
 .btn.o:hover{background:rgba(255,255,255,.1)}
 .btn.k{background:var(--ink);color:#fff}
 .btn.sm{padding:9px 18px;font-size:13px}
-.rv{opacity:0;transform:translateY(36px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .rv.in{opacity:1;transform:none}
 .dl1{transition-delay:.1s}.dl2{transition-delay:.2s}.dl3{transition-delay:.3s}
 .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,40px);background:#15171f;color:#fff;padding:13px 22px;border-radius:30px;font-size:13px;opacity:0;transition:.5s var(--ease);z-index:500;pointer-events:none;border:1px solid var(--acc)}
