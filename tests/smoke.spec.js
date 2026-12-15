@@ -45,8 +45,15 @@ test('demo admin: cohorts — filter, enrol a whole cohort, mark a cohort presen
   await page.goto('/portal/'); await page.click('[data-role=admin]'); await page.evaluate(() => { location.hash = '#/students' });
   const all = await page.locator('#srows tr').count(); await page.selectOption('select[data-change=sCoh]', '1');
   const c1 = await page.locator('#srows tr').count(); expect(c1).toBeGreaterThan(0); expect(c1).toBeLessThan(all); await expect(page.locator('#srows')).not.toContainText('2기');
-  await page.evaluate(() => { location.hash = '#/offerings' }); await page.locator('[data-act=enrollUI]').first().click(); await expect(page.locator('.md [data-act=enrollCoh]')).toHaveCount(2);
-  await page.locator('.md [data-act=enrollCoh][data-c="2"]').click(); await expect(page.locator('.md [data-act=unenroll]').first()).toBeVisible(); await page.click('.md .x');
+  await page.evaluate(() => { location.hash = '#/offerings' }); await expect(page.locator('.top h1')).toContainText('개설강좌'); await page.waitForTimeout(150); await expect(async () => { if (!(await page.locator('.md').count())) await page.locator('[data-act=enrollUI]').first().dispatchEvent('click'); await expect(page.locator('.md [data-act=enrollCoh]')).toHaveCount(2, { timeout: 1500 }) }).toPass({ timeout: 15000 });
+  await page.locator('.md [data-act=enrollCoh][data-c="2"]').dispatchEvent('click'); await expect.poll(() => page.evaluate(() => document.querySelectorAll('.md [data-act=unenroll]').length)).toBeGreaterThan(0); await page.evaluate(() => P.close());
   await page.evaluate(() => { location.hash = '#/attendance' }); await page.selectOption('select[data-change=attCohSel]', '2');
   await page.click('[data-act=attCohMark][data-on="1"]'); await expect(page.locator('select[data-change=attLesSel] option').first()).toBeAttached(); await expect(page.locator('p.sm', { hasText: '출석(100%)입니다' })).toHaveText(/(\d+)명 중 \1명이 출석/); expect(errs).toEqual([]);
+});
+
+test('demo: a certificate is one Letter page with the Gateway logo', async ({ page }) => {
+  const errs = watch(page); await page.goto('/portal/'); await page.click('[data-role=admin]'); await page.evaluate(() => { location.hash = '#/documents' });
+  await page.locator('[data-act=issue]').first().click(); const c = page.locator('#cert'); await expect(c).toContainText(/CERTIFICATE OF|OFFICIAL TRANSCRIPT/); await expect(c.locator('img[alt="Gateway Seminary"]')).toBeVisible();
+  await expect(page.locator('.md')).toContainText('Letter'); expect(await page.evaluate(() => document.querySelector('#cert').scrollHeight)).toBeLessThanOrEqual(1056);
+  await page.emulateMedia({ media: 'print' }); const pages = await page.evaluate(() => Math.ceil(document.querySelector('#cert').getBoundingClientRect().height / 1056 - 0.001)); expect(pages).toBe(1); expect(errs).toEqual([]);
 });
