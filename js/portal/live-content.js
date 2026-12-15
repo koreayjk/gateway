@@ -4,6 +4,8 @@
 // supabase/migrations/20270103000000_course_content.sql (RLS + record_progress()).
 (() => {
   const SV = P.V.student, PV = P.V.professor, BUCKET = 'course-materials';
+  P.liveProfTabs = P.liveProfTabs || {};   // extra tabs on the professor's course screen: { label: [ko, en], render: async (offeringId, ctx) => html }
+  P.liveHooks = P.liveHooks || {};         // stuTodo(M) -> number of assignments still to hand in
   const live = () => P.me && P.me.live;
   const wrap = (V, name, fn) => { const demo = V[name]; V[name] = a => live() ? fn(a || []) : demo(a) };
   const pname = p => !p ? '–' : P.lang === 'ko' ? (p.full_name_ko || p.full_name) : p.full_name;
@@ -53,7 +55,8 @@
 
   wrap(SV, 'dashboard', () => ({ title: T('안녕하세요, ', 'Welcome, ') + esc(P.me.name || ''), ...body(async () => { const M = await loadMine(), C = await loadContent(M.offs.map(o => o.id));
     const vids = C.lessons.filter(l => l.kind === 'video' && C.mods.find(m => m.id === l.module_id && isOpen(m))), pm = progMap(C.prog, P.me.uid), done = vids.filter(l => pm[l.id] && pm[l.id].completed_at).length;
-    return `<div class="grid g3" style="margin-bottom:18px"><div class="card kpi"><small>${T('수강 과목', 'Courses')}</small><b>${M.offs.length}</b></div><div class="card kpi"><small>${T('공개된 강의', 'Open lectures')}</small><b>${vids.length}</b></div><div class="card kpi"><small>${T('시청 완료', 'Watched')}</small><b>${done}</b><span class="xs mute">${vids.length ? pct(done / vids.length * 100) : 0}%</span></div></div>
+    const todo = P.liveHooks.stuTodo ? await P.liveHooks.stuTodo(M) : null;
+    return `<div class="grid g${todo === null ? 3 : 4}" style="margin-bottom:18px"><div class="card kpi"><small>${T('수강 과목', 'Courses')}</small><b>${M.offs.length}</b></div>${todo === null ? '' : `<div class="card kpi"><small>${T('제출할 과제', 'To submit')}</small><b>${todo}</b><a class="xs" href="#/assignments">${T('과제 보기', 'View')}</a></div>`}<div class="card kpi"><small>${T('공개된 강의', 'Open lectures')}</small><b>${vids.length}</b></div><div class="card kpi"><small>${T('시청 완료', 'Watched')}</small><b>${done}</b><span class="xs mute">${vids.length ? pct(done / vids.length * 100) : 0}%</span></div></div>
 <div class="card"><h2>${T('내 과목', 'My courses')}<a class="btn xs line" href="#/courses">${T('전체', 'All')}</a></h2>${M.offs.length ? `<div class="grid g3" style="gap:12px">${stuCards(M, C)}</div>` : `<div class="empty">${T('수강 중인 과목이 없습니다', 'No courses yet')}</div>`}</div>` }) }));
 
   wrap(SV, 'courses', a => a[0] ? stuDetail(a) : { title: T('내 과목', 'My courses'), ...body(async () => { const M = await loadMine(), C = await loadContent(M.offs.map(o => o.id)); return M.offs.length ? `<div class="grid g3">${stuCards(M, C)}</div>` : noCourses }) });
@@ -110,7 +113,7 @@
 
   const PD = {};   // detail state for the professor's course screen
   function profDetail(a) {
-    const oid = a[0], tab = a[1] === 'students' ? 'students' : 'lessons';
+    const oid = a[0], tab = a[1] === 'students' || P.liveProfTabs[a[1]] ? a[1] : 'lessons';
     return { title: T('내 과목', 'My courses'), ...body(async () => {
       const M = await loadMine(), o = M.offs.find(x => x.id === oid);
       if (!o) return `<a class="mute sm" href="#/courses">← ${T('내 과목', 'My courses')}</a><div class="card" style="margin-top:12px"><div class="empty">${T('이 과목을 찾을 수 없습니다', 'Course not found')}</div></div>`;
@@ -118,9 +121,10 @@
       const pr = await sb().from('profiles').select('id, full_name, full_name_ko, email'); if (pr.error) throw pr.error;
       const roster = en.data.filter(e => e.status === 'enrolled'), pp = by(pr.data), c = M.course[o.course_id];
       Object.assign(PD, { oid, mods: C.mods, lessons: C.lessons });
-      const tabs = [['lessons', '강의 구성', 'Lessons'], ['students', '수강생', 'Students']];
+      const tabs = [['lessons', '강의 구성', 'Lessons'], ...Object.entries(P.liveProfTabs).map(([k, v]) => [k, ...v.label]), ['students', '수강생', 'Students']];
       const head = `<a class="mute sm" href="#/courses">← ${T('내 과목', 'My courses')}</a><h2 class="d" style="font-size:28px;margin:10px 0 4px">${esc(c ? c.code : '')} · ${esc(ctitle(c))}</h2><div class="mute sm" style="margin-bottom:18px">${roster.length}${o.capacity ? '/' + o.capacity : ''} ${T('명', 'students')}</div><div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="P.go('courses/${oid}/${t[0]}')">${T(t[1], t[2])}</button>`).join('')}</div>`;
       const vidIds = C.lessons.filter(l => l.kind === 'video').map(l => l.id);
+      if (P.liveProfTabs[tab]) return head + await P.liveProfTabs[tab].render(oid, { o, roster, pp, C });
       if (tab === 'students') return head + `<div class="card" style="margin-top:14px"><div class="tw"><table class="t"><thead><tr><th>${T('이름', 'Name')}</th><th>${T('시청 완료', 'Done')}</th><th>${T('평균 시청률', 'Avg. watch')}</th></tr></thead><tbody>${roster.map(e => { const pm = progMap(C.prog, e.student_id), done = vidIds.filter(i => pm[i] && pm[i].completed_at).length, avg = vidIds.length ? vidIds.reduce((s, i) => s + (pm[i] ? pm[i].percent : 0), 0) / vidIds.length : 0;
         return `<tr><td><b>${esc(pname(pp[e.student_id]))}</b><div class="xs mute">${esc((pp[e.student_id] || {}).email || '')}</div></td><td>${done}/${vidIds.length}</td><td style="min-width:140px"><div class="row"><div class="pb ${avg < 50 ? 'bad' : ''}" style="flex:1"><i style="width:${avg}%"></i></div><span class="xs">${pct(avg)}%</span></div></td></tr>` }).join('') || `<tr><td colspan="3" class="empty">${T('수강생이 없습니다', 'No students')}</td></tr>`}</tbody></table></div></div>`;
       return head + `<div class="row" style="margin:14px 0;gap:10px"><button class="btn xs dk" data-act="lcAddMod">+ ${T('주차 추가', 'Add week')}</button></div>` + (C.mods.map(m => `<div class="mod"><div class="mh"><span>${esc(m.title)} <span class="chip ${isOpen(m) ? 'ok' : ''}">${isOpen(m) ? T('공개', 'Open') : T('공개 ', 'Opens ') + esc(fdate(m.opens_at))}</span></span><span class="row" style="gap:6px"><button class="btn xs line" data-act="lcEditMod" data-m="${m.id}">${T('수정', 'Edit')}</button><button class="btn xs line" data-act="lcAddLesson" data-m="${m.id}">+ ${T('강의', 'Lesson')}</button></span></div>${C.lessons.filter(l => l.module_id === m.id).map(l => { const done = roster.filter(e => { const x = C.prog.find(p => p.student_id === e.student_id && p.lesson_id === l.id); return x && x.completed_at }).length;
