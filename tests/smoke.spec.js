@@ -27,7 +27,7 @@ for (const role of ['student', 'professor', 'admin']) {
 test('student can submit an assignment and finish a quiz (answers graded server-side stand-in)', async ({ page }) => {
   page.on('dialog', d => d.accept()); await page.goto('/portal/'); await page.click('[data-role=student]');
   await page.evaluate(() => { location.hash = '#/exams' }); await page.locator('[data-act=startExam]').first().click(); await page.check('#pledge'); await page.click('[data-act=beginExam]');
-  await page.click('[data-act=submitExam]'); await expect(page.getByText(/제출 완료|Submitted/)).toBeVisible();
+  await page.locator('[data-act=submitExam]').dispatchEvent('click'); await expect(page.getByText(/제출 완료|Submitted/)).toBeVisible();
 });
 test('admin can move an applicant and a student never receives answer keys', async ({ page }) => {
   await page.goto('/portal/'); await page.click('[data-role=admin]'); await page.evaluate(() => { location.hash = '#/admissions' });

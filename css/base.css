@@ -53,3 +53,12 @@ h1,h2,h3,.d{text-wrap:balance}p,.lead,li{text-wrap:pretty}
 .kpi b,table.t td,.bar,time,.chip{font-variant-numeric:tabular-nums}
 @media (hover:hover){.btn{transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s}.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0) scale(.98)}}
 ::selection{background:rgba(242,180,90,.35)}
+
+/* signature: the bookmark marks where a lecture resumes */
+.bm{position:absolute;top:calc(100% - 32px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2px;pointer-events:none;white-space:nowrap}
+.bm i{display:block;width:12px;height:16px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);margin-top:-9px}
+.bm b{font-size:12px;font-weight:500;color:var(--acc2)}
+.pbm,.barm{position:relative;padding-bottom:36px}
+.pbm .bm b{color:var(--acc-ink,#8a5a10)}
+.bm[hidden]{display:none}
+@media (max-width:480px){.bm{transform:translateX(-80%)}}
