@@ -5,7 +5,7 @@
 ## 1. Project
 
 - **What**: public website + integrated academic system (LMS + student information system) for the
-  Advance program of Gateway Seminary's Asia branch `[confirm exact names]`.
+  ADVANCE program of Gateway Seminary, run by the official ADVANCE center **Gateway Asia Bible Institute (center P2, South Korea; contact Hyeok Kim)**, as listed at gs.edu/academics/advance-programs/advance-students/.
 - **Owner / developer**: Moses Yu (INTO Study Abroad Center / IM Mission Foundation Group Corp).
 - **Origin**: started from the Cornerstone Christian Academy project (`koreayjk/cornerstone`,
   Dec 2026). Its code is the base; `docs/03-재사용지도.md` says what to keep, adapt or drop, and
