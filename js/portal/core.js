@@ -168,7 +168,7 @@ function setPwView() {
 }
 function render() {
   const app = $('#app'); P.close();
-  const bar = $('.demo-bar span'); if (bar) bar.textContent = P.me && P.me.live ? T(P.me.role === 'admin' ? '실제 계정 — ‘학사 구조 (실제)’ 화면만 실제 DB이고, 나머지 화면은 아직 데모 데이터입니다' : '실제 계정 — 대시보드·내 과목(강의)은 실제 데이터이고, 나머지 화면은 아직 연결 전입니다', P.me.role === 'admin' ? 'Real account — only “Academic structure (live)” uses the real database; other screens are still demo data' : 'Real account — dashboard and courses (lectures) use real data; the other screens are not connected yet') : T('데모 모드 — 모든 데이터는 가짜이며 이 브라우저에만 저장됩니다', 'Demo mode: fake data, stored in this browser only');
+  const bar = $('.demo-bar span'); if (bar) bar.textContent = P.me && P.me.live ? T(P.me.role === 'admin' ? '실제 계정 — ‘학사 구조 (실제)’ 화면만 실제 DB이고, 나머지 화면은 아직 데모 데이터입니다' : '실제 계정 — 대시보드·내 과목·과제·시험은 실제 데이터이고, 나머지 화면은 아직 연결 전입니다', P.me.role === 'admin' ? 'Real account — only “Academic structure (live)” uses the real database; other screens are still demo data' : 'Real account — dashboard, courses, assignments and exams use real data; the other screens are not connected yet') : T('데모 모드 — 모든 데이터는 가짜이며 이 브라우저에만 저장됩니다', 'Demo mode: fake data, stored in this browser only');
   if (P.setPw) { app.innerHTML = setPwView(); return }
   if (!P.me) { app.innerHTML = loginView(); document.title = 'Portal · Gateway Asia ADVANCE'; return }
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); if (!parts.length) parts.push('dashboard'); P.route = parts;
