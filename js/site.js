@@ -23,12 +23,12 @@ const Site = (() => {
     const links = NAV.map(n => `<a href="${root}${n[0]}/"${n[0] === page ? ' aria-current="page"' : ''}>${L(n[1], n[2])}</a>`).join('');
     document.getElementById('layout-top').outerHTML = `<a class="skip" href="#main">${L('본문으로 건너뛰기', 'Skip to content')}</a>
 <aside class="prop" aria-label="Notice">${L('디자인 제안 — 공식 웹사이트가 아닙니다. 모든 내용은 확정 전 초안이며, 포털은 데모 데이터입니다.', 'Design proposal — not the official website. All content is a draft until confirmed; the portal uses demo data.')}</aside>
+<div class="ut"><div class="wrap"><a href="mailto:go4thevision@gmail.com">go4thevision@gmail.com</a><span class="ut-c">Gateway Asia Bible Institute · ADVANCE P2</span><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">한</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div></div>
 <header class="nav"><div class="wrap">
 <a class="brand" href="${root}"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>
 <nav class="menu" aria-label="Main">${links}</nav>
-<div class="nr"><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">한</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
-<a class="btn w sm hide-m" href="${root}portal/">${L('학생·교수 포털', 'Portal')}</a><a class="btn acc sm hide-m" href="${root}admissions/#apply">${L('지원하기', 'Apply')}</a>
-<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 9h16M4 15h16"/></svg></button></div>
+<div class="nr"><a class="btn w sm hide-m" href="${root}portal/">${L('학생·교수 포털', 'Portal')}</a><a class="btn acc sm hide-m" href="${root}admissions/#apply">${L('지원하기', 'Apply')}</a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h16M4 15h16"/></svg></button></div>
 </div></header>
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu"><button class="mclose" type="button" aria-label="Close">✕</button>
 ${NAV.map(n => `<a href="${root}${n[0]}/">${L(n[1], n[2])}</a>`).join('')}<a href="${root}portal/" style="color:var(--acc2)">${L('포털 로그인', 'Portal sign-in')}</a><a href="${root}admissions/#apply" style="color:var(--acc)">${L('지원하기', 'Apply')}</a></div>`;
