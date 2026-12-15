@@ -73,6 +73,6 @@ test('student sees only open weeks, watches a video (progress saved), reads text
   await page.click('.les:has-text("Reading text")'); await expect(page.locator('#lc')).toContainText('Hello <b>reader</b>');   // shown as text, not HTML
   await page.click('.les:has-text("Handout")'); await page.click('[data-act=lcDownload]');
   expect(await page.evaluate(() => window.__opened)).toEqual([expect.stringContaining('signed?p=o1%2Fx-handout.pdf')]);
-  await page.evaluate(() => { location.hash = '#/grades' }); await expect(page.locator('.view')).toContainText('연결되지 않았습니다');
+  await page.evaluate(() => { location.hash = '#/documents' }); await expect(page.locator('.view')).toContainText('연결되지 않았습니다');
   expect(errs).toEqual([]);
 });

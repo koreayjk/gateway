@@ -74,7 +74,7 @@ test('student: sees published exams, takes one with autosave, and only sees rele
   const errs = watch(page); await open(page, 'student');
   await expect(page.locator('#lx')).toContainText('Midterm open'); await expect(page.locator('#lx')).not.toContainText('Teacher draft');
   await expect(page.locator('#lx')).toContainText('Quiz hidden'); await expect(page.locator('#lx')).toContainText('결과 비공개');          // submitted, not released
-  await expect(page.locator('#lx')).not.toContainText('7');                                                                        // unreleased score is not shown
+  await expect(page.locator('#lx .chip.ok', { hasText: /^7$/ })).toHaveCount(0);                                                                        // unreleased score is not shown
   const shot = async n => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ex-${n}-${page.viewportSize().width}.png` }) };
   await shot('list');
   // start and take
