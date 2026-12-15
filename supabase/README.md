@@ -7,6 +7,7 @@ with another app (Cornerstone, TCS, …).
   - `20270101000000_auth_profiles.sql` — phase 2: `profiles`, three roles, invitation triggers, RLS.
   - `20270102000000_academic_core.sql` — phase 3: programs, terms, courses, offerings (+ meetings), student records (+ private details, status history), enrollments, faculty. No seed data; the office enters every value. Enrolment and status changes go through functions (`enroll_student`, `drop_enrollment`, `set_student_status`, `create_student_record`).
   - `20270103000000_course_content.sql` — phase 4: weeks (`modules`), `lessons` (Vimeo / reading / file / link), `lesson_progress` (written only by `record_progress()`), a private Storage bucket `course-materials`, and the `attendance_percent` setting (90 is a placeholder).
+  - `20270104000000_assignments.sql` — phase 5: `assignments`, `submissions` (one row per version), `submission_grades` (hidden from the student until released), private bucket `submissions`; submitting, grading and releasing go through `submit_assignment()`, `grade_submission()`, `release_submissions()`. Late penalty has no default [확인].
 - `functions/invite-user/` — the office invites accounts (service-role key stays in the function).
 - `templates/` — invite / reset-password emails (ko + en).
 - `tests/` — RLS tests: `DATABASE_URL=postgresql:///empty_db supabase/tests/run.sh` (PostgreSQL 16; CI does this).
