@@ -1,6 +1,6 @@
 /* Portal (student / professor / academic office) — light workspace, dark sidebar */
 body.portal{background:#F1F2F6;color:var(--ink)}
-.demo-bar{background:#14110a;color:var(--acc2);font-size:12px;text-align:center;padding:7px 12px;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+.demo-bar{background:#0A1830;color:var(--acc2);font-size:12px;text-align:center;padding:7px 12px;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
 .demo-bar button{color:#fff;text-decoration:underline;font-size:12px}
 .app{display:grid;grid-template-columns:248px 1fr;min-height:calc(100vh - 31px)}
 .side{background:var(--bg);color:#d7d9e2;padding:20px 14px;position:sticky;top:0;height:calc(100vh - 31px);overflow:auto;display:flex;flex-direction:column;gap:2px}
@@ -65,7 +65,7 @@ table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#fafbfd}
 .frm{display:grid;gap:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 /* modal + drawer */
-.ov{position:fixed;inset:0;background:rgba(5,6,10,.55);backdrop-filter:blur(4px);z-index:200;display:grid;place-items:center;padding:20px;animation:fi .2s}
+.ov{position:fixed;inset:0;background:rgba(10,24,48,.55);backdrop-filter:blur(4px);z-index:200;display:grid;place-items:center;padding:20px;animation:fi .2s}
 .ov.dr{place-items:stretch end;padding:0}
 @keyframes fi{from{opacity:0}}
 .md{background:#fff;border-radius:24px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:28px;color:var(--ink);animation:up .35s var(--ease)}
@@ -129,7 +129,7 @@ table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#fafbfd}
   .app{grid-template-columns:1fr}.side{display:none}
   .top{padding:12px 16px}.top h1{font-size:18px}.view{padding:18px 16px 110px}
   .g4{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
-  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(5,6,10,.94);backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(10,24,48,.94);backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#9aa0b2;padding:6px 8px;min-width:60px}
   .tabbar a svg{width:22px;height:22px}.tabbar a.on{color:var(--acc2)}
   .kb{grid-template-columns:repeat(6,78%)}
