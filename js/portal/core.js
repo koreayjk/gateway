@@ -125,14 +125,17 @@ const NAV = {
   admin: [['dashboard', '대시보드', 'Dashboard', 'home'], ['@', '학생·입학', 'People & admissions'], ['admissions', '입학 보드', 'Admissions', 'board'], ['students', '학적·학생', 'Students', 'users'], ['faculty', '교수·계정', 'Faculty & accounts', 'cap'], ['@', '학사', 'Academics'], ['catalog', '교과목·과정', 'Catalog & programs', 'book'], ['offerings', '개설강좌·수강', 'Offerings & enrollment', 'cal'], ['live', '라이브 수업', 'Live classes', 'live'], ['attendance', '출결·학습경고', 'Attendance & alerts', 'alert'], ['grades', '성적 확정', 'Grade finalisation', 'grade'], ['audit', '졸업 사정', 'Degree audit', 'cap'], ['@', '운영', 'Operations'], ['documents', '증명서 발급', 'Documents', 'doc'], ['notices', '공지·일정', 'Notices & calendar', 'bell'], ['reports', '리포트', 'Reports', 'chart']]
 };
 const TABS = { student: ['dashboard', 'courses', 'assignments', 'exams', 'grades'], professor: ['dashboard', 'courses', 'bank', 'videos', 'calendar'], admin: ['dashboard', 'admissions', 'students', 'offerings', 'attendance'] };
+// a real admin account also gets the live academic-structure screen (js/portal/live.js)
+const LIVE_TABS = ['dashboard', 'academics', 'students', 'faculty', 'admissions'];
+const liveNav = r => r === 'admin' && P.me.live ? [...NAV.admin.slice(0, 6), ['academics', '학사 구조 (실제)', 'Academic structure (live)', 'book'], ...NAV.admin.slice(6)] : NAV[r];
 const ROLE_LBL = { student: ['학생', 'Student'], professor: ['교수', 'Faculty'], admin: ['행정실', 'Academic office'] };
 function badge(id) { const r = P.me.role; if (r === 'admin') { if (id === 'admissions') return P.db.apps.filter(a => ['applied', 'docs'].includes(a.stage)).length; if (id === 'documents') return P.db.docs.filter(d => d.status === 'pending').length }
   if (r === 'professor' && id === 'courses') return P.db.subs.filter(u => P.db.offs.find(o => o.id === P.db.assigns.find(a => a.id === u.a).off).prof === P.me.id && u.score == null).length;
   if (r === 'student' && id === 'assignments') return P.db.assigns.filter(a => a.pub && Q.mine(P.me.id).includes(a.off) && a.due > NOW && !P.db.subs.some(u => u.a === a.id && u.sid === P.me.id)).length; return 0 }
 function shell(title, body, active) {
-  const r = P.me.role, nav = NAV[r], name = P.me.live && P.me.name ? P.me.name : r === 'admin' ? T('행정실', 'Academic office') : r === 'professor' ? Q.pname(P.me.id) : Q.sname(P.me.id);
+  const r = P.me.role, nav = liveNav(r), name = P.me.live && P.me.name ? P.me.name : r === 'admin' ? T('행정실', 'Academic office') : r === 'professor' ? Q.pname(P.me.id) : Q.sname(P.me.id);
   const side = nav.map(n => { if (n[0] === '@') return `<div class="grp">${T(n[1], n[2])}</div>`; const b = badge(n[0]); return `<a class="nv${n[0] === active ? ' on' : ''}" href="#/${n[0]}"${n[0] === active ? ' aria-current="page"' : ''}>${ico(n[3])}<span>${T(n[1], n[2])}</span>${b ? `<span class="bd">${b}</span>` : ''}</a>` }).join('');
-  const tabs = TABS[r].map(id => { const n = nav.find(x => x[0] === id); return `<a href="#/${id}" class="${id === active ? 'on' : ''}">${ico(n[3])}<span>${T(n[1], n[2])}</span></a>` }).join('');
+  const tabs = (r === 'admin' && P.me.live ? LIVE_TABS : TABS[r]).map(id => { const n = nav.find(x => x[0] === id); return `<a href="#/${id}" class="${id === active ? 'on' : ''}">${ico(n[3])}<span>${T(n[1], n[2])}</span></a>` }).join('');
   return `<div class="app"><aside class="side" aria-label="Menu"><a class="brand" href="../"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>${side}
 <div class="me"><div class="av">${esc(name[0])}</div><div style="min-width:0"><b style="display:block;font-size:13px;color:#fff">${esc(name)}</b><button data-act="logout" style="font-size:12px;color:#8e93a6">${T('로그아웃', 'Sign out')}</button></div></div></aside>
 <div class="main"><header class="top"><h1>${title}</h1><span class="chip acc">${T(...ROLE_LBL[r])}</span><div class="lang" role="group" aria-label="Language"><button data-act="lang" data-l="ko" aria-pressed="${P.lang === 'ko'}">한</button><button data-act="lang" data-l="en" aria-pressed="${P.lang === 'en'}">EN</button></div></header>
@@ -165,7 +168,7 @@ function setPwView() {
 }
 function render() {
   const app = $('#app'); P.close();
-  const bar = $('.demo-bar span'); if (bar) bar.textContent = P.me && P.me.live ? T('실제 계정으로 로그인됨 — 학사 데이터(과목·성적 등)는 3단계부터 실제 연결되며 지금은 데모 데이터입니다', 'Signed in with a real account — academic data (courses, grades…) is demo data until phase 3') : T('데모 모드 — 모든 데이터는 가짜이며 이 브라우저에만 저장됩니다', 'Demo mode: fake data, stored in this browser only');
+  const bar = $('.demo-bar span'); if (bar) bar.textContent = P.me && P.me.live ? T(P.me.role === 'admin' ? '실제 계정 — ‘학사 구조 (실제)’ 화면만 실제 DB이고, 나머지 화면은 아직 데모 데이터입니다' : '실제 계정으로 로그인됨 — 이 화면의 학사 데이터는 아직 데모입니다 (4단계부터 연결)', P.me.role === 'admin' ? 'Real account — only “Academic structure (live)” uses the real database; other screens are still demo data' : 'Signed in with a real account — academic data on this screen is still demo (connected from phase 4)') : T('데모 모드 — 모든 데이터는 가짜이며 이 브라우저에만 저장됩니다', 'Demo mode: fake data, stored in this browser only');
   if (P.setPw) { app.innerHTML = setPwView(); return }
   if (!P.me) { app.innerHTML = loginView(); document.title = 'Portal · Gateway Asia ADVANCE'; return }
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); if (!parts.length) parts.push('dashboard'); P.route = parts;
