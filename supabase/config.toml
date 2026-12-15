@@ -1,0 +1,19 @@
+# Supabase project "gateway" (ref gvgduqmqcducfqlzbbei). A NEW project — never share with other apps.
+project_id = "gvgduqmqcducfqlzbbei"
+
+[auth]
+# Invitation only: the office creates accounts through the invite-user Edge Function.
+enable_signup = false
+site_url = "https://koreayjk.github.io/gateway/portal/"      # [확인] update when the final domain is connected
+additional_redirect_urls = ["http://localhost:4173/portal/"]
+
+[auth.email]
+enable_signup = false
+
+[auth.email.template.invite]
+subject = "Gateway Asia ADVANCE — 초대 · invitation"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.recovery]
+subject = "Gateway Asia ADVANCE — 비밀번호 재설정 · reset password"
+content_path = "./supabase/templates/recovery.html"

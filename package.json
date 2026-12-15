@@ -1,0 +1,7 @@
+{
+  "name": "gateway-advance-site",
+  "private": true,
+  "description": "Static site + demo portal for Gateway Seminary Asia ADVANCE (design proposal). No build step; this file only drives the automated checks.",
+  "scripts": { "serve": "python3 -m http.server 4173", "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.63.0" }
+}

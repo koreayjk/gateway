@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>문의 · Gateway Asia ADVANCE</title>
+<meta name="theme-color" content="#05060A">
+<link rel="preload" href="../fonts/inter-tight-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-page="contact">
+<div id="layout-top"></div><script src="../js/site.js"></script><script>Site.top()</script>
+<main id="main" tabindex="-1">
+<section class="phero"><div class="aurora" aria-hidden="true" style="opacity:.55"><b></b><b></b><b></b></div><div class="grain" aria-hidden="true"></div>
+<div class="wrap"><div class="eyebrow"><k>문의</k><e>Contact</e></div><h1 class="d" style="margin-top:16px"><k>궁금한 점을<br>물어보세요.</k><e>Ask us<br>anything.</e></h1><p class="lead"><k>주소·전화·이메일·운영 시간은 게이트웨이 측에서 받는 대로 채웁니다.</k><e>Address, phone, email and office hours will be filled in as Gateway confirms them.</e></p></div></section>
+
+<section class="sec light"><div class="wrap">
+<table class="tbl"><tbody>
+<tr><th><k>주소</k><e>Address</e></th><td><span class="verify">[확인]</span></td></tr>
+<tr><th><k>전화</k><e>Phone</e></th><td><span class="verify">[확인]</span></td></tr>
+<tr><th><k>이메일</k><e>Email</e></th><td><span class="verify">[확인]</span></td></tr>
+<tr><th><k>운영 시간</k><e>Office hours</e></th><td><span class="verify">[확인]</span></td></tr></tbody></table>
+<form class="f" id="cf"><label><k>이름</k><e>Name</e><input required></label><label><k>이메일</k><e>Email</e><input type="email" required></label><label><k>문의 내용</k><e>Message</e><textarea required></textarea></label><button class="btn k" type="submit"><k>보내기 (데모)</k><e>Send (demo)</e></button></form>
+</div></section>
+<script>document.getElementById('cf').onsubmit=e=>{e.preventDefault();const t=document.getElementById('toast');t.textContent=document.documentElement.lang==='ko'?'데모입니다 — 전송되지 않았습니다.':'Demo only — nothing was sent.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3000)}</script>
+</main>
+<div id="layout-bottom"></div><script>Site.bottom()</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+/* Inter Tight + Inter, self-hosted (SIL OFL 1.1, see fonts/OFL-*.txt). Variable 400–700, Latin subset
+   (covers English and Spanish); other scripts fall back to the per-language stacks below. */
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/inter-tight-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/inter-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{
+--navy:#0A0A0B; --navy2:#141416; --navy3:#2A2A2E;
+--ivory:#F5F5F7; --paper:#FBFBFD; --gold:#C9A13B; --gold2:#E3C46E; --gold-ink:#8A6A1F;
+--ink:#1D1D1F; --muted:#6E6E73; --line:rgba(0,0,0,.1); --lineL:rgba(255,255,255,.14);
+--serif:'Inter Tight',system-ui,sans-serif; --sans:'Inter',system-ui,sans-serif;
+--ease:cubic-bezier(.22,.61,.12,1);
+}
+/* Per-language type. Latin (en/es) stays Inter Tight / Inter. The CJK web fonts are
+   loaded by js/i18n.js only when that language is chosen.
+   ko: Pretendard (built on Inter, so Latin and Hangul match). zh: Noto Sans SC. */
+:root:lang(ko){
+--serif:'Inter Tight','Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+--sans:'Pretendard Variable',Pretendard,'Inter','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+:root:lang(zh){
+--serif:'Inter Tight','Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+--sans:'Inter','Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:#000;color:#F5F5F7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.d{font-family:var(--serif);letter-spacing:-.035em;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.img{background:#111 center/cover no-repeat}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--gold2)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.dl1{transition-delay:.1s}.dl2{transition-delay:.2s}.dl3{transition-delay:.3s}
+
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:-.01em}
+.brand svg{width:22px;height:26px}
+
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,40px);background:var(--navy);color:#fff;padding:14px 22px;border-radius:30px;font-size:13px;opacity:0;transition:.5s var(--ease);z-index:300;pointer-events:none;border:1px solid var(--gold)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{color:#fff}
+
+/* a11y: focus ring (gold on dark, dark gold on light), skip link, screen-reader text */
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.tiles :focus-visible,.her :focus-visible,.pt :focus-visible,footer :focus-visible,.p-main :focus-visible,.login-card :focus-visible,.modal :focus-visible{outline-color:var(--gold-ink)}
+.skip{position:fixed;left:12px;top:-60px;z-index:300;background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;transition:top .2s}
+.skip:focus{top:10px}
+main:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* language picker (site nav + portal); .dark = on the translucent black nav */
+.lang-pick{position:relative;display:inline-flex;align-items:center;margin:0;font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)}
+.lang-pick svg{position:absolute;left:11px;width:15px;height:15px;pointer-events:none;color:var(--muted)}
+.lang-pick select{appearance:none;-webkit-appearance:none;width:auto;padding:9px 30px 9px 32px;border:1px solid var(--line);border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236E6E73' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink)}
+.lang-pick select:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+.lang-pick select option{color:#1d1d1f;background:#fff}
+.lang-pick.dark{color:#fff}
+.lang-pick.dark svg{color:rgba(255,255,255,.75)}
+.lang-pick.dark select{background-color:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff;padding-top:6px;padding-bottom:6px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='1.4'/%3E%3C/svg%3E")}
+.lang-pick.dark select:focus-visible{outline-color:var(--gold2)}

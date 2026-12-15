@@ -1,0 +1,64 @@
+// Shared layout + language + reveal for the public pages.
+// Pages: <body data-page="programs"> <div id="layout-top"></div> ... <div id="layout-bottom"></div>
+// Bilingual copy is written inline as <k>한국어</k><e>English</e>; <html lang> picks which one shows.
+const Site = (() => {
+  const root = new URL('../', document.currentScript.src).href;
+  const page = document.body.dataset.page || '';
+  const L = (k, e) => `<k>${k}</k><e>${e}</e>`;
+  const NAV = [
+    ['about', '소개', 'About'], ['programs', '과정', 'Programs'],
+    ['admissions', '입학', 'Admissions'], ['contact', '문의', 'Contact']
+  ];
+  let lang = 'ko';
+  try { lang = localStorage.getItem('gw.lang') || ((navigator.language || '').startsWith('ko') ? 'ko' : 'en') } catch (e) {}
+  const setLang = l => {
+    lang = l; document.documentElement.lang = l;
+    try { localStorage.setItem('gw.lang', l) } catch (e) {}
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+    document.querySelectorAll('[data-ph-ko]').forEach(el => el.placeholder = l === 'ko' ? el.dataset.phKo : el.dataset.phEn);
+  };
+  setLang(lang);
+
+  function top() {
+    const links = NAV.map(n => `<a href="${root}${n[0]}/"${n[0] === page ? ' aria-current="page"' : ''}>${L(n[1], n[2])}</a>`).join('');
+    document.getElementById('layout-top').outerHTML = `<a class="skip" href="#main">${L('본문으로 건너뛰기', 'Skip to content')}</a>
+<aside class="prop" aria-label="Notice">${L('디자인 제안 — 공식 웹사이트가 아닙니다. 모든 내용은 확정 전 초안이며, 포털은 데모 데이터입니다.', 'Design proposal — not the official website. All content is a draft until confirmed; the portal uses demo data.')}</aside>
+<header class="nav"><div class="wrap">
+<a class="brand" href="${root}"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>
+<nav class="menu" aria-label="Main">${links}</nav>
+<div class="nr"><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">한</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+<a class="btn w sm hide-m" href="${root}portal/">${L('학생·교수 포털', 'Portal')}</a><a class="btn acc sm hide-m" href="${root}admissions/#apply">${L('지원하기', 'Apply')}</a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 9h16M4 15h16"/></svg></button></div>
+</div></header>
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu"><button class="mclose" type="button" aria-label="Close">✕</button>
+${NAV.map(n => `<a href="${root}${n[0]}/">${L(n[1], n[2])}</a>`).join('')}<a href="${root}portal/" style="color:var(--acc2)">${L('포털 로그인', 'Portal sign-in')}</a><a href="${root}admissions/#apply" style="color:var(--acc)">${L('지원하기', 'Apply')}</a></div>`;
+    setLang(lang);
+    const m = document.getElementById('mnav'), bg = document.querySelector('.burger');
+    const close = () => { m.classList.remove('on'); bg.setAttribute('aria-expanded', 'false'); document.body.style.overflow = '' };
+    bg.onclick = () => { m.classList.add('on'); bg.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden' };
+    m.onclick = e => { if (e.target.closest('a') || e.target.closest('.mclose')) close() };
+    addEventListener('keydown', e => { if (e.key === 'Escape') close() });
+    document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+  }
+
+  function bottom() {
+    document.getElementById('layout-bottom').outerHTML = `<footer><div class="wrap"><div class="fg">
+<div><a class="brand" href="${root}" style="color:#fff"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>
+<p style="margin-top:14px;max-width:26em">${L('사역의 자리에서 배우는 신학 교육. 게이트웨이 신학교 아시아지부 ADVANCE 프로그램.', 'Theological education from within your ministry. The ADVANCE program of Gateway Seminary, Asia branch.')} <span class="verify">${L('명칭 확인 필요', 'name to confirm')}</span></p></div>
+<div><h2>${L('탐색', 'Explore')}</h2><ul>${NAV.map(n => `<li><a href="${root}${n[0]}/">${L(n[1], n[2])}</a></li>`).join('')}</ul></div>
+<div><h2>${L('재학생·교수', 'Community')}</h2><ul><li><a href="${root}portal/">${L('학생 포털', 'Student portal')}</a></li><li><a href="${root}portal/#professor">${L('교수 포털', 'Faculty portal')}</a></li><li><a href="${root}portal/#admin">${L('행정실', 'Academic office')}</a></li></ul></div>
+<div><h2>${L('연락', 'Contact')}</h2><ul><li>${L('주소·전화·이메일', 'Address · phone · email')} <span class="verify">[확인]</span></li></ul></div>
+</div><div class="fb"><span>© 2026 ${L('디자인 제안 — 게이트웨이 신학교 아시아지부 ADVANCE', 'Design proposal — Gateway Seminary Asia · ADVANCE')}</span><span>${L('Gateway 이름·로고는 본교 승인 후 사용합니다.', 'The Gateway name and logo are used only after approval.')}</span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+    // scroll reveal
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
+    document.querySelectorAll('.rv').forEach(el => io.observe(el));
+    // statement: words light up as you scroll
+    document.querySelectorAll('[data-lit]').forEach(p => {
+      const spans = [...p.querySelectorAll('mark')];
+      const upd = () => { const r = p.getBoundingClientRect(), v = innerHeight; const pr = Math.min(1, Math.max(0, (v * .85 - r.top) / (r.height + v * .4)));
+        spans.forEach((s, i) => { s.style.color = pr > (i + .4) / spans.length ? (s.classList.contains('g') ? 'var(--acc)' : '#fff') : '' }) };
+      addEventListener('scroll', upd, { passive: true }); upd();
+    });
+  }
+  return { top, bottom, L, root, setLang };
+})();
