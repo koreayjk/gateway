@@ -1,0 +1,94 @@
+# Data model (draft) — Gateway Advance
+
+Starting point for the Supabase schema. Review with Moses before writing migrations
+(CLAUDE.md: state the plan before schema changes). Tables marked *(CS)* exist in
+Cornerstone and can be adapted from `cornerstone-base/supabase/migrations`.
+
+## Roles
+
+`profiles.role in ('student','professor','admin')`. Accounts are created by invitation only
+(Edge Function `invite-user`, sets `app_metadata.role`). No public sign-up.
+
+## Tables
+
+```
+-- people
+profiles(id uuid pk = auth.users.id, role, full_name, full_name_ko, email, lang default 'ko')   (CS)
+student_records(student_id pk → profiles, student_no unique, program_id, admitted_on,
+                status in ('active','leave','withdrawn','completed','graduated'),
+                phone, address, note_private)                                   -- office only (CS: student_records)
+status_history(id, student_id, from_status, to_status, effective_on, reason, changed_by, created_at)
+faculty(profile_id pk → profiles, title, bio, bio_ko, photo_path)                 -- public read for the website
+
+-- academic structure
+programs(id, code, name, name_ko, total_credits, min_gpa)
+terms(id, code e.g. '2027-1', name, starts_on, ends_on, add_drop_until, grades_due_on)
+courses(id, code unique, title, title_ko, credits, description)                    -- the catalog
+program_requirements(program_id, course_id, kind in ('required','elective'), group_label)
+offerings(id, course_id, term_id, professor_id → profiles, section, capacity,
+          mode in ('online','in_person','hybrid'), weights jsonb, syllabus jsonb,
+          final_submitted_at, finalized_at)                                         (CS: classes)
+offering_meetings(id, offering_id, weekday, starts_at, ends_at, room)               (CS: class_meetings)
+enrollments(student_id, offering_id, status in ('enrolled','dropped','withdrawn'),
+            final_score, final_letter, grade_points, finalized_by, finalized_at)    (CS: enrollments)
+
+-- course content
+modules(id, offering_id, position, title, opens_at)
+lessons(id, module_id, position, title, kind in ('video','reading','file','link'),
+        video_provider, video_ref, duration_sec, file_path, body)
+lesson_progress(student_id, lesson_id, watched_sec, completed_at)
+
+-- assignments
+assignments(id, offering_id, module_id null, title, instructions, due_at, points,
+            allow_late bool, late_penalty_pct, file_types text[], rubric jsonb, published bool)
+submissions(id, assignment_id, student_id, version, file_path, body, submitted_at, is_late,
+            score, feedback, feedback_file_path, graded_by, graded_at, released bool)
+
+-- exams
+questions(id, offering_id or course_id, type in ('mc','multi','tf','short','essay'),
+          prompt, options jsonb, points, tags text[], created_by)
+question_keys(question_id pk, answer jsonb)          -- NEVER readable by students
+assessments(id, offering_id, kind in ('quiz','midterm','final'), title, opens_at, closes_at,
+            time_limit_min, attempts_allowed, shuffle bool, release in ('none','score','full'),
+            released_at, published bool)
+assessment_items(assessment_id, question_id, position, points)
+accommodations(assessment_id, student_id, extra_min)
+attempts(id, assessment_id, student_id, started_at, deadline_at, submitted_at,
+         status in ('in_progress','submitted','graded'), score, blur_count)
+answers(attempt_id, question_id, response jsonb, auto_score, manual_score, feedback, saved_at)
+
+-- reused from Cornerstone (adapt audiences: all / program / offering)
+announcements, announcement_reads, threads, messages, events, doc_requests,
+admissions, applications, (optional) billing_settings, tuition_accounts, tuition_charges, payments
+```
+
+## Row Level Security (principles)
+
+- **Student**: own profile and record (not `note_private`); offerings they are enrolled in and
+  their modules, lessons, assignments, published assessments; own progress, submissions,
+  attempts and answers; scores only when `released`; never `question_keys`, never other
+  students' rows.
+- **Professor**: offerings they teach and everything inside them (content, submissions,
+  attempts, answers, the gradebook); their own question bank and its keys; enrolled students'
+  names and student numbers, not `student_records` private fields.
+- **Admin**: everything.
+- Storage: private buckets `submissions/<offering>/<assignment>/<student>/…`,
+  `materials/<offering>/…`, `documents/<student>/…`; downloads through short signed URLs.
+
+## Server-side functions (SECURITY DEFINER, tested per role)
+
+- `start_attempt(assessment_id)` → checks window, attempts left, accommodations; sets
+  `deadline_at`; returns the questions without keys (shuffled if set).
+- `save_answer(attempt_id, question_id, response)` → refuses after `deadline_at` (+ a short grace).
+- `submit_attempt(attempt_id)` → marks submitted and auto-grades mc/multi/tf/short against
+  `question_keys`; essays wait for manual scores.
+- `finalize_grades(offering_id)` (admin) → copies final letters/points into `enrollments`.
+- `transcript(student_id)` and `degree_audit(student_id)` → terms, courses, credits, GPA,
+  requirements met / missing.
+- A scheduled job (or the next read) closes attempts whose `deadline_at` passed.
+
+## Tests
+
+Extend `supabase/tests/run.sh` (PostgreSQL 16 in CI): for each role, what it can and cannot
+read or write — especially that a student can never read `question_keys`, unreleased scores,
+another student's submission, or submit after the deadline.
