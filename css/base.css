@@ -47,3 +47,9 @@ k,e{display:inline}
 .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,40px);background:#15171f;color:#fff;padding:13px 22px;border-radius:30px;font-size:13px;opacity:0;transition:.5s var(--ease);z-index:500;pointer-events:none;border:1px solid var(--acc)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+
+/* ---- design pass: typography and details ---- */
+h1,h2,h3,.d{text-wrap:balance}p,.lead,li{text-wrap:pretty}
+.kpi b,table.t td,.bar,time,.chip{font-variant-numeric:tabular-nums}
+@media (hover:hover){.btn{transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s}.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0) scale(.98)}}
+::selection{background:rgba(242,180,90,.35)}

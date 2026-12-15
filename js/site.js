@@ -49,6 +49,8 @@ ${NAV.map(n => `<a href="${root}${n[0]}/">${L(n[1], n[2])}</a>`).join('')}<a hre
 <div><h2>${L('재학생·교수', 'Community')}</h2><ul><li><a href="${root}portal/">${L('학생 포털', 'Student portal')}</a></li><li><a href="${root}portal/#professor">${L('교수 포털', 'Faculty portal')}</a></li><li><a href="${root}portal/#admin">${L('행정실', 'Academic office')}</a></li></ul></div>
 <div><h2>${L('연락', 'Contact')}</h2><ul><li>Hyeok Kim</li><li><a href="mailto:go4thevision@gmail.com">go4thevision@gmail.com</a></li><li>South Korea</li></ul></div>
 </div><div class="fb"><span>© 2026 ${L('디자인 제안 — 게이트웨이 신학교 아시아지부 ADVANCE', 'Design proposal — Gateway Seminary Asia · ADVANCE')}</span><span>${L('Gateway 이름·로고는 본교 승인 후 사용합니다.', 'The Gateway name and logo are used only after approval.')}</span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+    // photo slots: use img/<file> when it exists, otherwise keep the placeholder
+    document.querySelectorAll('.ph[data-src]').forEach(f => { const im = new Image(); im.alt = ''; im.onload = () => { f.insertBefore(im, f.firstChild); f.classList.add('has') }; im.src = root + f.dataset.src });
     // scroll reveal
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
     document.querySelectorAll('.rv').forEach(el => io.observe(el));

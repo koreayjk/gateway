@@ -173,3 +173,20 @@ form.f{display:grid;gap:14px;max-width:560px;margin-top:30px}
 form.f label{font-size:13px;font-weight:600;display:grid;gap:6px}
 form.f input,form.f select,form.f textarea{padding:14px 16px;border-radius:14px;border:1px solid var(--lineD);font:inherit;background:#fff;color:var(--ink)}
 form.f textarea{min-height:120px;resize:vertical}
+
+/* ---- design pass: header, photo slots, mobile ---- */
+.brand{white-space:nowrap}
+@media (max-width:480px){.brand small{display:none}}
+.ph{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(160deg,#1a1c26,#0d0e14 60%),#0d0e14;isolation:isolate;border:1px solid var(--line)}
+.ph:before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 0%,rgba(242,180,90,.22),transparent 60%),radial-gradient(100% 70% at 100% 100%,rgba(120,150,255,.14),transparent 60%);z-index:-1}
+.ph.wide{aspect-ratio:16/10}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 22px 20px;background:linear-gradient(transparent,rgba(5,6,10,.78));font-size:14px;font-weight:600;color:#fff}
+.ph figcaption small{display:block;font-weight:500;font-size:12px;color:#c9ccd8;margin-top:2px}
+.ph .slot{position:absolute;top:14px;left:14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9aa0b2;border:1px dashed rgba(255,255,255,.22);border-radius:999px;padding:4px 10px}
+.ph.has .slot{display:none}
+.shots{display:grid;grid-template-columns:1.15fr .85fr .85fr;gap:16px;margin-top:44px;align-items:end}
+.shots .ph:nth-child(2){aspect-ratio:3/4}.shots .ph:nth-child(3){aspect-ratio:1/1}
+@media (max-width:700px){.shots{grid-template-columns:1fr 1fr}.shots .ph:first-child{grid-column:1/-1;aspect-ratio:16/10}.shots .ph:nth-child(n+2){aspect-ratio:4/5}.ph figcaption{padding:36px 14px 14px;font-size:13px}}
+@media (hover:hover){.role:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28)}}
+@media (min-width:701px){.shots{align-items:stretch}.shots .ph,.shots .ph.wide,.shots .ph:nth-child(n){aspect-ratio:auto;min-height:420px}}
