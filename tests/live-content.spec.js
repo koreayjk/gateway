@@ -88,6 +88,7 @@ test('student: resumes where they stopped, and sees the lecture homework with a 
   const errs = watchErrors(page); await open(page, 'student', { ...seedHw, lesson_progress: [{ student_id: 'u-stu', lesson_id: 'l1', percent: 21, source: 'online', ranges: [[0, 130]], position_sec: 125 }] });
   await page.click('.cc'); await expect(page.locator('#lc')).toContainText('Intro video');
   expect(await page.evaluate(() => __pl.seeks)).toEqual([125]); await expect(page.locator('#toast')).toContainText('이어 보기');
+  await expect(page.locator('#wbm')).toBeVisible(); await expect(page.locator('#wbm')).toContainText('2:05');
   await expect(page.locator('#lc')).toContainText('Lecture 1 homework'); await expect(page.locator('#lc')).toContainText('미제출');
   await page.click('[data-act=laOpen][data-id=a1]'); await expect(page.locator('.md')).toContainText('Write a page.'); await expect(page.locator('.md form[data-submit=laSubmit]')).toBeVisible();
   expect(errs).toEqual([]);
