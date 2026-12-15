@@ -6,6 +6,7 @@ with another app (Cornerstone, TCS, …).
 - `migrations/` — source of truth, applied in file-name order (SQL Editor → paste → Run, one file at a time).
   - `20270101000000_auth_profiles.sql` — phase 2: `profiles`, three roles, invitation triggers, RLS.
   - `20270102000000_academic_core.sql` — phase 3: programs, terms, courses, offerings (+ meetings), student records (+ private details, status history), enrollments, faculty. No seed data; the office enters every value. Enrolment and status changes go through functions (`enroll_student`, `drop_enrollment`, `set_student_status`, `create_student_record`).
+  - `20270103000000_course_content.sql` — phase 4: weeks (`modules`), `lessons` (Vimeo / reading / file / link), `lesson_progress` (written only by `record_progress()`), a private Storage bucket `course-materials`, and the `attendance_percent` setting (90 is a placeholder).
 - `functions/invite-user/` — the office invites accounts (service-role key stays in the function).
 - `templates/` — invite / reset-password emails (ko + en).
 - `tests/` — RLS tests: `DATABASE_URL=postgresql:///empty_db supabase/tests/run.sh` (PostgreSQL 16; CI does this).
@@ -26,3 +27,6 @@ The trigger creates the admin profile. Later accounts are invited from the porta
 supabase functions deploy invite-user --project-ref gvgduqmqcducfqlzbbei
 supabase secrets set PORTAL_URL=https://koreayjk.github.io/gateway/portal/ --project-ref gvgduqmqcducfqlzbbei
 ```
+
+## Deploy the invite function without a terminal
+Dashboard → Edge Functions → **Deploy a new function** → **Via Editor**: name it `invite-user`, paste the whole of `supabase/dashboard/invite-user.ts`, Deploy. Then Edge Functions → Secrets: add `PORTAL_URL` (e.g. `https://koreayjk.github.io/gateway/portal/` — [확인]). `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided by Supabase; never paste the service-role key anywhere. The file is generated: after editing `functions/invite-user/*`, run `node supabase/build-dashboard-function.mjs`.

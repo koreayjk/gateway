@@ -9,3 +9,10 @@ test('invite-user validation', async () => {
   expect(validateInvite({ email: 'a@b.co', full_name: 'K', role: 'admin', lang: 'zh' }).ok).toBe(false);
   expect(validateInvite(null).ok).toBe(false);
 });
+test('dashboard single-file invite function is up to date and self-contained', async () => {
+  const { build } = await import('../supabase/build-dashboard-function.mjs');
+  const fs = require('fs'); const built = build();
+  expect(fs.readFileSync(__dirname + '/../supabase/dashboard/invite-user.ts', 'utf8')).toBe(built);   // run: node supabase/build-dashboard-function.mjs
+  expect(built).not.toMatch(/from '\.\/validate\.mjs'/); expect(built).not.toMatch(/^export /m);
+  expect(built).toContain('function validateInvite');
+});
