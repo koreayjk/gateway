@@ -182,14 +182,7 @@ form.f textarea{min-height:120px;resize:vertical}
 .ut a:hover{color:#fff}.ut .ut-c{margin-left:auto;margin-right:6px;color:#8fa0c4}
 .ut .lang{border-color:rgba(255,255,255,.25)}.ut .lang button{color:#c7d0e4;padding:4px 10px}.ut .lang button[aria-pressed=true]{background:#fff;color:#0A1830}
 @media (max-width:700px){.ut .ut-c{display:none}.ut .wrap{height:34px}}
-.nav{background:#fff;border-bottom:1px solid #e4e8f0;color:#0A1830}
 .nav .wrap{height:68px}
-.nav .brand{color:#0A1830;font-size:16px}.nav .brand small{color:#5b6b8c}
-.nav .menu a{color:#27385c;font-weight:500}
-.nav .menu a:hover,.nav .menu a[aria-current]{background:#eef2fa;color:#0A1830}
-.nav .btn.w{background:transparent;border:1.5px solid #0A1830;color:#0A1830}
-.nav .btn.w:hover{background:#0A1830;color:#fff}
-.nav .burger{color:#0A1830}
 .hero{min-height:0;padding:88px 0 96px;background:linear-gradient(135deg,#0A1830 0%,#0F2753 55%,#143266 100%)}
 .hero-ph{position:absolute!important;inset:0;aspect-ratio:auto;border:0;border-radius:0;z-index:-3;background:none}
 .hero-ph:before{display:none}.hero-ph .slot,.hero-ph figcaption{display:none}
@@ -233,3 +226,7 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .ph img{z-index:-2}
 .ph.has:before{background:linear-gradient(180deg,rgba(10,24,48,0) 45%,rgba(10,24,48,.55))}
 .tile.ph.has:before{background:linear-gradient(180deg,rgba(10,24,48,.45),rgba(10,24,48,.9))}
+
+/* Gateway logo (official artwork is white, so the header is navy) */
+.brand.lg img{display:block;height:34px;width:auto}
+.brand.lg small{padding-left:12px;margin-left:2px;border-left:1px solid rgba(255,255,255,.25);line-height:20px}

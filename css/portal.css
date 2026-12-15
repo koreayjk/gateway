@@ -172,3 +172,5 @@ table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#fafbfd}
 table.t thead th{position:sticky;top:0;background:#fff;z-index:1}
 table.t tbody tr{transition:background .15s}@media (hover:hover){table.t tbody tr:hover{background:#f6f7fb}}
 .card{transition:box-shadow .3s var(--ease)}
+.brand.lg img{display:block;height:34px;width:auto}
+.brand.lg small{padding-left:12px;margin-left:2px;border-left:1px solid rgba(255,255,255,.25);line-height:20px}
