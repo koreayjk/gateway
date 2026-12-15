@@ -6,15 +6,12 @@ const dueChip = ts => { const d = Math.ceil((ts - NOW) / DAY); return ts < NOW ?
 const courseCard = (o, extra = '') => { const c = Q.offCourse(o); return `<a class="card cc" href="#/courses/${o}"><div class="cv" style="${cv(o)}">${c.id}</div><h3>${esc(T(c.ko, c.en))}</h3><div class="mute xs">${esc(Q.pname(Q.off(o).prof))} · ${c.credits}${T('학점', ' cr')}</div>${extra}</a>` };
 
 /* ---- shared: transcript / certificate document (letterhead) ---- */
-function docHtml(sid, type) {
+function docData(sid, type) {
   const s = Q.student(sid), cr = credits(sid), fin = P.db.enr.filter(e => e.sid === sid && e.final);
-  const title = { enrollment: ['재학증명서', 'Certificate of Enrollment'], transcript: ['성적증명서', 'Official Transcript'], completion: ['수료증명서', 'Certificate of Completion'] }[type];
-  return `<div class="fdoc"><div class="lh"><div><b style="font-size:19px">Gateway Seminary Asia · ADVANCE</b><div style="font-size:12px;color:#555">${T('주소·연락처', 'Address · contact')} [확인]</div></div><div style="font-size:11px;color:#888">${T('디자인 제안 — 공식 문서 아님', 'Design proposal — not an official document')}</div></div>
-<h3>${T(...title)}</h3><table><tr><th>${T('이름', 'Name')}</th><td>${esc(s.name)} (${esc(s.en)})</td><th>${T('학번', 'Student ID')}</th><td>${s.id}</td></tr><tr><th>${T('입학일', 'Admitted')}</th><td>${s.admitted}</td><th>${T('상태', 'Status')}</th><td>${T(...statusLbl[s.status].slice(0, 2))}</td></tr></table>
-${type === 'transcript' ? `<table><tr><th>${T('코드', 'Code')}</th><th>${T('과목', 'Course')}</th><th>${T('학점', 'Cr')}</th><th>${T('등급', 'Grade')}</th></tr>${fin.length ? fin.map(e => `<tr><td>${Q.off(e.off).course}</td><td>${esc(Q.cname(e.off))}</td><td>${Q.offCourse(e.off).credits}</td><td>${e.final.letter}</td></tr>`).join('') : `<tr><td colspan="4">${T('확정된 성적이 없습니다 (데모)', 'No finalised grades yet (demo)')}</td></tr>`}</table><p style="margin-top:12px;font-size:13px">${T('이수 학점', 'Credits earned')}: <b>${cr.cr}</b> · GPA: <b>${cr.gpa ? cr.gpa.toFixed(2) : '–'}</b></p>` : `<p style="margin:22px 0;font-size:14px;line-height:1.7">${T('위 사람은 본 프로그램에 위와 같이 재적하고 있음을 증명합니다.', 'This certifies that the above-named person is enrolled in the program as stated.')}</p>`}
-<p style="margin-top:36px;font-size:12px;color:#666">${T('발급일', 'Issued')}: ${new Date().toLocaleDateString()} · ${T('서명자·직인', 'Signatory & seal')} [확인]</p></div>`;
+  return { kind: type, name: s.name, nameEn: s.en, id: s.id, program: 'ADVANCE', cohort: s.coh ? cohLbl(s.coh) : '', admitted: s.admitted, statusKo: statusLbl[s.status][0], statusEn: statusLbl[s.status][1],
+    rows: fin.map(e => ({ code: Q.off(e.off).course, title: Q.cname(e.off), credits: Q.offCourse(e.off).credits, letter: e.final.letter })), credits: cr.cr, gpa: cr.gpa, serial: 'DEMO-' + type.slice(0, 3).toUpperCase() + '-' + s.id, issued: new Date().toISOString().slice(0, 10) };
 }
-P.ACT.viewDoc = el => P.modal(mdHead(T('문서 미리보기', 'Document preview')) + docHtml(el.dataset.sid, el.dataset.type) + `<div class="row" style="margin-top:16px"><button class="btn dk" onclick="print()">${T('PDF로 인쇄/저장', 'Print / save as PDF')}</button></div>`, { wide: true });
+P.ACT.viewDoc = el => CERT.preview(docData(el.dataset.sid, el.dataset.type));
 
 /* ---- calendar & news (all roles) ---- */
 function calView() {

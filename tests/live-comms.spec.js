@@ -83,3 +83,13 @@ test('office: notices to anyone, scheduled notice, document queue (start, issue 
   await page.fill('.md textarea[name=reason]', 'Not yet eligible'); await page.click('.md form .btn.dk'); await expect(page.locator('#lm')).toContainText('Not yet eligible');
   await shot(page, 'admin'); expect(errs).toEqual([]);
 });
+
+test('office: creates a one-page Letter transcript from the live record, with the logo', async ({ page }) => {
+  const errs = watch(page); await open(page, 'admin');
+  await page.evaluate(() => { __DB.student_records = [{ student_id: 'u-stu', student_no: 'S100', program_id: 'p1', cohort_id: 'k1', status: 'active', admitted_on: '2027-01-10' }]; __DB.cohorts = [{ id: 'k1', number: 1, name: 'Cohort 1', name_ko: '1기' }];
+    Object.assign(__DB.enrollments[0], { final_letter: 'A', grade_points: 4 }); __DB.doc_requests.push({ id: 'd1', student_id: 'u-stu', kind: 'transcript', status: 'requested', requested_at: new Date().toISOString() }) });
+  await page.click('[data-act=lmTab][data-t=docs]'); await page.click('[data-act=dcIssue][data-id=d1]'); await page.click('[data-act=dcGen]');
+  const c = page.locator('#cert'); await expect(c).toContainText('OFFICIAL TRANSCRIPT'); await expect(c).toContainText('Test Student'); await expect(c).toContainText('S100'); await expect(c).toContainText('TST-101'); await expect(c).toContainText('Cohort 1'); await expect(c).toContainText('4.00');
+  await expect(c.locator('img[alt="Gateway Seminary"]')).toBeVisible(); expect(await c.evaluate(e => [e.offsetWidth, e.scrollHeight])).toEqual([816, 1056]);
+  await page.click('.md [data-act=dcIssue][data-id=d1]'); await expect(page.locator('.md input[type=file]')).toBeVisible(); expect(errs).toEqual([]);
+});
