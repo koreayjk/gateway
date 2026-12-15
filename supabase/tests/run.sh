@@ -16,3 +16,4 @@ psql -f supabase/tests/rls_test_exams.sql
 psql -f supabase/tests/rls_test_gradebook.sql
 psql -f supabase/tests/rls_test_comms.sql
 psql -f supabase/tests/rls_test_admissions.sql
+psql -f supabase/tests/rls_test_alerts.sql
