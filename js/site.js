@@ -44,10 +44,10 @@ ${NAV.map(n => `<a href="${root}${n[0]}/">${L(n[1], n[2])}</a>`).join('')}<a hre
   function bottom() {
     document.getElementById('layout-bottom').outerHTML = `<footer><div class="wrap"><div class="fg">
 <div><a class="brand" href="${root}" style="color:#fff"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>
-<p style="margin-top:14px;max-width:26em">${L('사역의 자리에서 배우는 신학 교육. 게이트웨이 신학교 아시아지부 ADVANCE 프로그램.', 'Theological education from within your ministry. The ADVANCE program of Gateway Seminary, Asia branch.')} <span class="verify">${L('명칭 확인 필요', 'name to confirm')}</span></p></div>
+<p style="margin-top:14px;max-width:26em">${L('사역의 자리에서 배우는 신학 교육. 게이트웨이 신학교 아시아지부 ADVANCE 프로그램.', 'Theological education from within your ministry. The ADVANCE program of Gateway Seminary.')} <b>Gateway Asia Bible Institute</b> · ${L('ADVANCE 센터 P2', 'ADVANCE center P2')}</p></div>
 <div><h2>${L('탐색', 'Explore')}</h2><ul>${NAV.map(n => `<li><a href="${root}${n[0]}/">${L(n[1], n[2])}</a></li>`).join('')}</ul></div>
 <div><h2>${L('재학생·교수', 'Community')}</h2><ul><li><a href="${root}portal/">${L('학생 포털', 'Student portal')}</a></li><li><a href="${root}portal/#professor">${L('교수 포털', 'Faculty portal')}</a></li><li><a href="${root}portal/#admin">${L('행정실', 'Academic office')}</a></li></ul></div>
-<div><h2>${L('연락', 'Contact')}</h2><ul><li>${L('주소·전화·이메일', 'Address · phone · email')} <span class="verify">[확인]</span></li></ul></div>
+<div><h2>${L('연락', 'Contact')}</h2><ul><li>Hyeok Kim</li><li><a href="mailto:go4thevision@gmail.com">go4thevision@gmail.com</a></li><li>South Korea</li></ul></div>
 </div><div class="fb"><span>© 2026 ${L('디자인 제안 — 게이트웨이 신학교 아시아지부 ADVANCE', 'Design proposal — Gateway Seminary Asia · ADVANCE')}</span><span>${L('Gateway 이름·로고는 본교 승인 후 사용합니다.', 'The Gateway name and logo are used only after approval.')}</span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>`;
     // scroll reveal
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
