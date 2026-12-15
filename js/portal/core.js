@@ -150,7 +150,7 @@ const mdHead = t => `<h2>${t}<button class="x" data-act="close" aria-label="Clos
 
 /* ---------- login ---------- */
 function loginView() {
-  return `<div class="login"><div class="art"><div class="aurora" aria-hidden="true" style="z-index:-2"><b></b><b></b><b></b></div><div class="grain" aria-hidden="true" style="z-index:-1"></div>
+  return `<div class="login"><div class="art">
 <a class="brand" href="../" style="position:absolute;left:36px;top:30px"><i aria-hidden="true"></i>Gateway Asia<small>ADVANCE</small></a>
 <h2 class="d">${T('강의실이<br>어디든, 같은 교실.', 'Wherever you are,<br>one classroom.')}</h2><p class="lead" style="color:#cfd2dc">${T('학생·교수·행정실이 함께 쓰는 통합 학사·강의 시스템', 'One academic system for students, faculty and the office')}</p></div>
 <div class="card"><div class="box"><h1 class="d" style="font-size:30px;color:var(--ink)">${T('포털 로그인', 'Portal sign-in')}</h1><p class="mute sm" style="margin:8px 0 18px">${T('초대받은 계정으로만 로그인합니다. (공개 가입 없음)', 'Invitation-only accounts. No public sign-up.')}</p>

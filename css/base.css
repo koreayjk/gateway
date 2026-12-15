@@ -23,7 +23,7 @@ img,svg{display:block;max-width:100%}
 ul{list-style:none}
 .d{font-family:var(--display);letter-spacing:-.035em;font-weight:600;line-height:1.05}
 .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
-.eyebrow{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--acc2);text-transform:uppercase}
+.eyebrow{font-size:13px;font-weight:500;color:var(--acc2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .skip{position:fixed;left:12px;top:-60px;z-index:400;background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;transition:top .2s}
