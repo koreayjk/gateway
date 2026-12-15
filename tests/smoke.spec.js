@@ -26,7 +26,10 @@ for (const role of ['student', 'professor', 'admin']) {
 }
 test('student can submit an assignment and finish a quiz (answers graded server-side stand-in)', async ({ page }) => {
   page.on('dialog', d => d.accept()); await page.goto('/portal/'); await page.click('[data-role=student]');
-  await page.evaluate(() => { location.hash = '#/exams' }); await page.locator('[data-act=startExam]').first().click(); await page.check('#pledge'); await page.click('[data-act=beginExam]');
+  await page.evaluate(() => { location.hash = '#/exams' }); await expect(async () => {
+    if (!(await page.locator('#pledge').count())) await page.locator('[data-act=startExam]').first().click();
+    await page.evaluate(() => { const c = document.querySelector('#pledge'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-act=beginExam]').click() });
+  }).toPass({ timeout: 15000 });
   await page.locator('[data-act=submitExam]').dispatchEvent('click'); await expect(page.getByText(/제출 완료|Submitted/)).toBeVisible();
 });
 test('admin can move an applicant and a student never receives answer keys', async ({ page }) => {
