@@ -228,3 +228,8 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 /* motion review: hover motion only on real pointers; press feedback is instant */
 @media (hover:none){.path:hover,.role:hover,.btn:hover{transform:none}.tile.ph:hover:after{transform:scaleX(0)}}
 .btn:active{transition-duration:.1s}
+
+/* photos: sit under the overlay so text on them stays readable */
+.ph img{z-index:-2}
+.ph.has:before{background:linear-gradient(180deg,rgba(10,24,48,0) 45%,rgba(10,24,48,.55))}
+.tile.ph.has:before{background:linear-gradient(180deg,rgba(10,24,48,.45),rgba(10,24,48,.9))}
