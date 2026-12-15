@@ -86,7 +86,7 @@ do $$ begin
   assert tst.n($q$insert into storage.objects (bucket_id, name) values ('course-materials', '44444444-0000-4000-8000-000000000001/dddd-new.pdf')$q$) = 1, 'uploads to own offering';
   assert tst.err($q$insert into storage.objects (bucket_id, name) values ('course-materials', '44444444-0000-4000-8000-000000000002/eeee-x.pdf')$q$) = '42501', 'not to another offering';
   assert tst.err($q$insert into storage.objects (bucket_id, name) values ('course-materials', 'loose.pdf')$q$) = '42501', 'not outside an offering folder';
-  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000001', 10)$q$) = '42501', 'professor cannot record viewing';
+  assert tst.err($q$select public.record_watch('66666666-0000-4000-8000-000000000001', '[[0,10]]', 0, 100)$q$) = '42501', 'professor cannot record viewing';
   assert (select count(*) from public.lesson_progress) = 0, 'no progress yet';
 end $$;
 reset role;
@@ -118,17 +118,19 @@ do $$ begin
   assert (select name from storage.objects) like '%aaaa-notes.pdf', 'the right file';
   assert tst.err($q$insert into storage.objects (bucket_id, name) values ('course-materials', '44444444-0000-4000-8000-000000000001/zzzz.pdf')$q$) = '42501', 'student cannot upload';
   -- progress
-  assert public.record_progress('66666666-0000-4000-8000-000000000001', 50, 300) = 50, 'records 50 %';
-  assert public.record_progress('66666666-0000-4000-8000-000000000001', 30, 100) = 50, 'never goes down';
+  assert (public.record_watch('66666666-0000-4000-8000-000000000001', '[[0,40]]', 40, 100) ->> 'percent')::int = 40, 'records 40 %';
+  assert (public.record_watch('66666666-0000-4000-8000-000000000001', '[[0,20]]', 20, 100) ->> 'percent')::int = 40, 'never goes down';
   assert (select completed_at from public.lesson_progress) is null, 'not complete below the threshold';
-  assert public.record_progress('66666666-0000-4000-8000-000000000001', 95, 900) = 95, 'goes up';
+  reset role; update public.lesson_progress set updated_at = now() - interval '1 hour'; set local role authenticated;
+  assert (public.record_watch('66666666-0000-4000-8000-000000000001', '[[0,95]]', 95, 100) ->> 'percent')::int = 95, 'goes up';
   assert (select completed_at from public.lesson_progress) is not null, 'complete at the threshold';
-  assert (select watched_sec from public.lesson_progress) = 900, 'seconds follow';
-  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000001', 101)$q$) = '22023', 'percent over 100 refused';
-  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000001', -1)$q$) = '22023', 'negative refused';
-  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000002', 10)$q$) = '42501', 'week not open yet';
-  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000003', 10)$q$) = '22023', 'not a video';
-  assert tst.err($q$select public.record_progress(gen_random_uuid(), 10)$q$) = '22023', 'unknown lesson';
+  assert (select watched_sec from public.lesson_progress) = 95, 'seconds follow';
+  assert tst.err($q$select public.record_watch('66666666-0000-4000-8000-000000000001', '[[5,2]]', 0, 100)$q$) = '22023', 'backwards range refused';
+  assert tst.err($q$select public.record_watch('66666666-0000-4000-8000-000000000001', '[[0,500]]', 0, 100)$q$) = '22023', 'range past the end refused';
+  assert tst.err($q$select public.record_watch('66666666-0000-4000-8000-000000000002', '[[0,10]]', 0, 100)$q$) = '42501', 'week not open yet';
+  assert tst.err($q$select public.record_watch('66666666-0000-4000-8000-000000000003', '[[0,10]]', 0, 100)$q$) = '22023', 'not a video';
+  assert tst.err($q$select public.record_watch(gen_random_uuid(), '[[0,10]]', 0, 100)$q$) = '22023', 'unknown lesson';
+  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000001', 100)$q$) = '42501', 'the old claim-a-percentage call is closed';
   assert tst.err($q$insert into public.lesson_progress (student_id, lesson_id, percent) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '66666666-0000-4000-8000-000000000005', 100)$q$) = '42501', 'no direct inserts';
   assert tst.err($q$update public.lesson_progress set percent = 0$q$) = '42501', 'no direct updates';
   assert tst.n($q$update public.settings set value = '1'$q$) = 0, 'student cannot change settings';
@@ -142,7 +144,7 @@ set local role authenticated;
 do $$ begin
   assert (select count(*) from public.modules) = 0 and (select count(*) from public.lessons) = 0, 'dropped student sees nothing';
   assert (select count(*) from storage.objects) = 0, 'and no files';
-  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000001', 10)$q$) = '42501', 'and cannot record';
+  assert tst.err($q$select public.record_watch('66666666-0000-4000-8000-000000000001', '[[0,10]]', 0, 100)$q$) = '42501', 'and cannot record';
   assert (select count(*) from public.lesson_progress) = 0, 'and sees no one''s progress';
 end $$;
 reset role;
@@ -150,7 +152,7 @@ select set_config('request.jwt.claims', json_build_object('sub', :'st3')::text, 
 set local role authenticated;
 do $$ begin
   assert (select count(*) from public.modules) = 0, 'not enrolled: nothing';
-  assert tst.err($q$select public.record_progress('66666666-0000-4000-8000-000000000001', 10)$q$) = '42501', 'not enrolled: cannot record';
+  assert tst.err($q$select public.record_watch('66666666-0000-4000-8000-000000000001', '[[0,10]]', 0, 100)$q$) = '42501', 'not enrolled: cannot record';
 end $$;
 reset role;
 
@@ -179,7 +181,7 @@ insert into public.lessons (id, module_id, position, title, kind, video_provider
 select set_config('request.jwt.claims', json_build_object('sub', :'st1')::text, true) as _ \gset
 set local role authenticated;
 do $$ begin
-  perform public.record_progress('66666666-0000-4000-8000-000000000006', 45);
+  perform public.record_watch('66666666-0000-4000-8000-000000000006', '[[0,45]]', 45, 100);
   assert (select completed_at from public.lesson_progress where lesson_id = '66666666-0000-4000-8000-000000000006') is not null, 'the office''s new threshold (40 %) applies';
 end $$;
 reset role;

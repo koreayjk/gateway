@@ -66,7 +66,7 @@ ${g ? `<div class="card" style="margin:14px 0;background:var(--bg2,#f6f6f9)"><h3
 ${closed ? `<div class="callout" style="margin-top:14px">${T('마감되어 제출할 수 없습니다.', 'Closed — you can no longer submit.')}</div>` : `<form class="frm" data-submit="laSubmit" data-id="${id}" style="margin-top:14px"><h3 style="margin:0">${mine.length ? T('다시 제출 (새 버전)', 'Submit again (new version)') : T('제출', 'Submit')}</h3><textarea class="ta" name="body" placeholder="${T('내용 (파일만 제출해도 됩니다)', 'Text (or just attach a file)')}"></textarea><input class="in" type="file" name="file"><button class="btn dk">${T('제출', 'Submit')}</button><p class="xs mute">${T('제출한 뒤 채점되면 수정할 수 없습니다. 파일은 최대 20MB [확인].', 'Once graded it cannot be changed. Files up to 20 MB [confirm].')}</p></form>`}`, { drawer: true });
   }
   Object.assign(P.ACT, {
-    laOpen: el => openStu(el.dataset.id),
+    laOpen: async el => { if (!(stu.assigns || []).some(a => a.id === el.dataset.id)) { try { Object.assign(stu, await loadStu()) } catch (e) { return fail(e) } } openStu(el.dataset.id) },
     laSubmit: async f => { const d = new FormData(f), aid = f.dataset.id, file = d.get('file'), body = (d.get('body') || '').trim(), btn = f.querySelector('button'); let path = null;
       if (!body && !(file && file.size)) return toast(T('내용이나 파일을 넣어 주세요', 'Add text or a file'));
       if (file && file.size > 20 * 1024 * 1024) return toast(T('파일이 너무 큽니다 (20MB 이하)', 'File too large (20 MB max)'));
@@ -75,7 +75,7 @@ ${closed ? `<div class="callout" style="margin-top:14px">${T('마감되어 제�
         if (file && file.size) { path = `${aid}/${P.me.uid}/${crypto.randomUUID()}-${safeName(file.name)}`; const up = await sb().storage.from(BUCKET).upload(path, file, { upsert: false }); if (up.error) { path = null; return toast(T('파일을 올리지 못했습니다: ', 'Upload failed: ') + up.error.message) } }
         const { error } = await sb().rpc('submit_assignment', { p_assignment: aid, p_body: body || null, p_file_path: path });
         if (error) { if (path) await sb().storage.from(BUCKET).remove([path]); return fail(error) }
-        toast(T('제출했습니다', 'Submitted')); const el = $('#la'); if (el) await guard(el, listHtml); else Object.assign(stu, await loadStu()); openStu(aid);
+        toast(T('제출했습니다', 'Submitted')); const el = $('#la'); if (el) { await guard(el, listHtml); openStu(aid) } else { Object.assign(stu, await loadStu()); P.close(); P.render() }
       } finally { btn.disabled = false } }
   });
   function wrapView(V, name, fn) { const prev = V[name]; V[name] = a => live() ? fn(a || []) : prev(a) }
@@ -94,7 +94,7 @@ ${closed ? `<div class="callout" style="margin-top:14px">${T('마감되어 제�
   const parseTypes = t => [...new Set(String(t || '').toLowerCase().split(/[\s,]+/).map(x => x.replace(/^\./, '')).filter(x => /^[a-z0-9]+$/.test(x)))];
   Object.assign(P.ACT, {
     laEdit: el => { const a = el && el.dataset && el.dataset.id ? PA.assigns.find(x => x.id === el.dataset.id) : null;
-      P.modal(mdHead(a ? T('과제 수정', 'Edit assignment') : T('과제 만들기', 'New assignment')) + `<form class="frm" data-submit="laSave" data-id="${a ? a.id : ''}"><label class="fl">${T('제목', 'Title')}<input class="in" name="title" value="${esc(a ? a.title : '')}" required></label><label class="fl">${T('안내', 'Instructions')}<textarea class="ta" name="instructions">${esc(a ? a.instructions || '' : '')}</textarea></label>
+      P.modal(mdHead(a ? T('과제 수정', 'Edit assignment') : T('과제 만들기', 'New assignment')) + `<form class="frm" data-submit="laSave" data-id="${a ? a.id : ''}"><label class="fl">${T('제목', 'Title')}<input class="in" name="title" value="${esc(a ? a.title : '')}" required></label><label class="fl">${T('연결할 강의 (선택)', 'Attach to a lecture (optional)')}<select class="sel" name="lesson"><option value="">${T('— 강의에 연결하지 않음 —', '— not attached —')}</option>${((P.liveCourse && P.liveCourse.lessons) || []).map(l => `<option value="${l.id}" ${(a && a.lesson_id === l.id) || (!a && el && el.dataset && el.dataset.lesson === l.id) ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label><label class="fl">${T('안내', 'Instructions')}<textarea class="ta" name="instructions">${esc(a ? a.instructions || '' : '')}</textarea></label>
 <div class="two"><label class="fl">${T('마감 일시', 'Due')}<input class="in" type="datetime-local" name="due" value="${a ? local(a.due_at) : ''}" required></label><label class="fl">${T('배점', 'Points')}<input class="in" type="number" name="points" min="0.01" step="any" value="${a ? num(a.points) : ''}" required></label></div>
 <div class="two"><label class="fl" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="allow_late" ${a && a.allow_late ? 'checked' : ''}> ${T('마감 후 제출 허용', 'Accept late work')}</label><label class="fl">${T('지각 감점 % (비우면 없음) [확인]', 'Late penalty % (blank = none) [confirm]')}<input class="in" type="number" name="penalty" min="0" max="100" step="any" value="${a && a.late_penalty_pct != null ? num(a.late_penalty_pct) : ''}"></label></div>
 <label class="fl">${T('허용 파일 형식 (쉼표로 구분, 비우면 제한 없음)', 'Allowed file types (comma separated, blank = any)')}<input class="in" name="types" placeholder="pdf, docx" value="${esc(a ? a.file_types.join(', ') : '')}"></label>
@@ -103,8 +103,8 @@ ${closed ? `<div class="callout" style="margin-top:14px">${T('마감되어 제�
 <div class="row" style="gap:10px"><button class="btn dk">${T('저장', 'Save')}</button>${a ? `<button type="button" class="btn line" data-act="laDel" data-id="${a.id}">${T('삭제', 'Delete')}</button>` : ''}</div></form>`) },
     laSave: async f => { const d = new FormData(f), id = f.dataset.id, pen = d.get('penalty');
       const rec = { title: d.get('title').trim(), instructions: (d.get('instructions') || '').trim() || null, due_at: new Date(d.get('due')).toISOString(), points: Number(d.get('points')), allow_late: d.get('allow_late') === 'on',
-        late_penalty_pct: pen === '' ? null : Number(pen), file_types: parseTypes(d.get('types')), rubric: parseRubric(d.get('rubric')), published: d.get('published') === 'on' };
-      const { error } = id ? await sb().from('assignments').update(rec).eq('id', id) : await sb().from('assignments').insert({ ...rec, offering_id: PA.oid }); if (error) return fail(error); P.close(); P.render() },
+        late_penalty_pct: pen === '' ? null : Number(pen), file_types: parseTypes(d.get('types')), rubric: parseRubric(d.get('rubric')), published: d.get('published') === 'on', lesson_id: d.get('lesson') || null };
+      const { error } = id ? await sb().from('assignments').update(rec).eq('id', id) : await sb().from('assignments').insert({ ...rec, offering_id: (P.liveCourse && P.liveCourse.oid) || PA.oid }); if (error) return fail(error); P.close(); P.render() },
     laDel: async el => { if (!confirm(T('이 과제를 삭제할까요?', 'Delete this assignment?'))) return; const { error } = await sb().from('assignments').delete().eq('id', el.dataset.id); if (error) return fail(error); P.close(); P.render() },
     laGrade: el => gradeDrawer(el.dataset.id),
     laSaveGrade: async f => { const d = new FormData(f), score = Number(d.get('score')), file = d.get('file'), btn = f.querySelector('button'); let path = null;
