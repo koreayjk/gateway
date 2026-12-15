@@ -10,3 +10,4 @@ psql -f supabase/tests/supabase_stub.sql
 for f in supabase/migrations/*.sql; do psql -f "$f"; done
 psql -f supabase/tests/rls_test.sql
 psql -f supabase/tests/rls_test_academic.sql
+psql -f supabase/tests/rls_test_content.sql
