@@ -39,3 +39,14 @@ test('admin can move an applicant and a student never receives answer keys', asy
   const leak = await page.evaluate(() => JSON.stringify(P.db.questions).includes('"answer"') || P.db.questions.some(q => 'key' in q));
   expect(leak).toBe(false);
 });
+
+test('demo admin: cohorts — filter, enrol a whole cohort, mark a cohort present', async ({ page }) => {
+  const errs = watch(page); page.on('dialog', d => d.accept());
+  await page.goto('/portal/'); await page.click('[data-role=admin]'); await page.evaluate(() => { location.hash = '#/students' });
+  const all = await page.locator('#srows tr').count(); await page.selectOption('select[data-change=sCoh]', '1');
+  const c1 = await page.locator('#srows tr').count(); expect(c1).toBeGreaterThan(0); expect(c1).toBeLessThan(all); await expect(page.locator('#srows')).not.toContainText('2기');
+  await page.evaluate(() => { location.hash = '#/offerings' }); await page.locator('[data-act=enrollUI]').first().click(); await expect(page.locator('.md [data-act=enrollCoh]')).toHaveCount(2);
+  await page.locator('.md [data-act=enrollCoh][data-c="2"]').click(); await expect(page.locator('.md [data-act=unenroll]').first()).toBeVisible(); await page.click('.md .x');
+  await page.evaluate(() => { location.hash = '#/attendance' }); await page.selectOption('select[data-change=attCohSel]', '2');
+  await page.click('[data-act=attCohMark][data-on="1"]'); await expect(page.locator('select[data-change=attLesSel] option').first()).toBeAttached(); await expect(page.locator('p.sm', { hasText: '출석(100%)입니다' })).toHaveText(/(\d+)명 중 \1명이 출석/); expect(errs).toEqual([]);
+});

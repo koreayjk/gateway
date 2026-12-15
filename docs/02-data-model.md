@@ -29,6 +29,7 @@ offerings(id, course_id, term_id, professor_id → profiles, section, capacity,
           mode in ('online','in_person','hybrid'), weights jsonb, syllabus jsonb,
           final_submitted_at, finalized_at)                                         (CS: classes)
 offering_meetings(id, offering_id, weekday, starts_at, ends_at, room)               (CS: class_meetings)
+cohorts(id, number unique, name, name_ko, starts_on, ends_on, active)         (기수: 1기·2기. student_records.cohort_id = 학생의 기수, offerings.cohort_id = 강좌의 대상 기수, NULL = 모든 기수)
 enrollments(student_id, offering_id, status in ('enrolled','dropped','withdrawn'),
             final_score, final_letter, grade_points, finalized_by, finalized_at)    (CS: enrollments)
 
@@ -82,6 +83,7 @@ admissions, applications, (optional) billing_settings, tuition_accounts, tuition
 - `save_answer(attempt_id, question_id, response)` → refuses after `deadline_at` (+ a short grace).
 - `submit_attempt(attempt_id)` → marks submitted and auto-grades mc/multi/tf/short against
   `question_keys`; essays wait for manual scores.
+- `set_student_cohort(students[], cohort)` (admin) · `enroll_cohort(cohort, offering)` (admin, all-or-nothing) · `mark_cohort_attendance(lesson, cohort, on)` (teacher of the course or admin). `enroll_student` refuses a student of another cohort when the offering has a cohort.
 - `finalize_grades(offering_id)` (admin) → copies final letters/points into `enrollments`.
 - `transcript(student_id)` and `degree_audit(student_id)` → terms, courses, credits, GPA,
   requirements met / missing.

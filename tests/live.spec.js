@@ -5,7 +5,7 @@ const ignore = /vimeo|pretendard|jsdelivr|net::ERR|Failed to load resource/i;
 
 const STUB = () => {
   let n = 0; const id = () => '00000000-0000-4000-8000-' + String(++n).padStart(12, '0');
-  const DB = { programs: [], terms: [], courses: [], offerings: [], offering_meetings: [], student_records: [], student_private: [], status_history: [], enrollments: [],
+  const DB = { programs: [], terms: [], courses: [], offerings: [], offering_meetings: [], student_records: [], student_private: [], status_history: [], enrollments: [], cohorts: [],
     profiles: [{ id: 'p-prof', role: 'professor', full_name: 'Test Professor', full_name_ko: null, email: 'prof@example.invalid', active: true },
       { id: 'p-stu', role: 'student', full_name: 'Test Student', full_name_ko: '테스트 학생', email: 'stu@example.invalid', active: true }] };
   class Q {

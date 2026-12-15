@@ -1,0 +1,64 @@
+// Cohorts (기수) UI against an in-memory stand-in for Supabase. Server rules are covered by supabase/tests/rls_test_cohorts.sql.
+const { test, expect } = require('@playwright/test');
+const ignore = /vimeo|pretendard|jsdelivr|net::ERR|Failed to load resource/i;
+
+const STUB = () => {
+  let n = 0; const id = () => '00000000-0000-4000-8000-' + String(++n).padStart(12, '0');
+  const rec = (i, no, name, coh) => ({ student_id: 's' + i, student_no: no, program_id: null, admitted_on: '2027-01-01', status: 'active', cohort_id: coh });
+  const DB = { programs: [], terms: [{ id: 't1', code: '2027-1', name: 'T', starts_on: '2027-01-01', ends_on: '2027-06-01' }], courses: [{ id: 'c1', code: 'TST-101', title: 'Course', credits: 3, active: true }],
+    offerings: [{ id: 'o1', course_id: 'c1', term_id: 't1', professor_id: null, section: '1', capacity: null, mode: 'online', cohort_id: 'k1' }], offering_meetings: [],
+    cohorts: [{ id: 'k1', number: 1, name: 'Cohort 1', name_ko: '1기', active: true }, { id: 'k2', number: 2, name: 'Cohort 2', name_ko: '2기', active: true }],
+    student_records: [rec(1, 'S1', 'A', 'k1'), rec(2, 'S2', 'B', 'k1'), rec(3, 'S3', 'C', 'k2'), rec(4, 'S4', 'D', null)],
+    enrollments: [], modules: [{ id: 'm1', offering_id: 'o1', position: 1, title: 'Week 1' }], lessons: [{ id: 'l1', module_id: 'm1', position: 1, title: 'Lecture 1', kind: 'video' }], lesson_progress: [],
+    profiles: [1, 2, 3, 4].map(i => ({ id: 's' + i, role: 'student', full_name: 'Student ' + 'ABCD'[i - 1], full_name_ko: null, email: 's' + i + '@example.invalid', active: true })) };
+  window.__calls = [];
+  class Q {
+    constructor(t) { this.t = t; this.f = []; this.op = 'select' }
+    select() { return this } order() { return this } eq(c, v) { this.f.push([c, v]); return this } in(c, vs) { this.f.push([c, x => vs.includes(x)]); return this }
+    insert(r) { this.op = 'insert'; this.r = r; return this } update(r) { this.op = 'update'; this.r = r; return this } delete() { this.op = 'delete'; return this }
+    maybeSingle() { return this } then(res, rej) { return Promise.resolve(this.run()).then(res, rej) }
+    run() { const rows = DB[this.t] || [], m = x => this.f.every(([c, v]) => typeof v === 'function' ? v(x[c]) : x[c] === v);
+      if (this.op === 'insert') { const row = { id: id(), active: true, ...this.r }; rows.push(row); __calls.push(['insert:' + this.t, this.r]); return { data: row, error: null } }
+      if (this.op === 'update') { rows.filter(m).forEach(x => Object.assign(x, this.r)); __calls.push(['update:' + this.t, this.r]); return { data: null, error: null } }
+      return { data: rows.filter(m), error: null } }
+  }
+  const rpc = (name, a) => { __calls.push([name, a]);
+    if (name === 'set_student_cohort') { DB.student_records.filter(r => a.p_students.includes(r.student_id)).forEach(r => r.cohort_id = a.p_cohort); return Promise.resolve({ data: a.p_students.length, error: null }) }
+    if (name === 'enroll_cohort') { const ids = DB.student_records.filter(r => r.cohort_id === a.p_cohort).map(r => r.student_id); ids.forEach(s => DB.enrollments.push({ student_id: s, offering_id: a.p_offering, status: 'enrolled' })); return Promise.resolve({ data: ids.length, error: null }) }
+    if (name === 'mark_cohort_attendance') return Promise.resolve({ data: 2, error: null });
+    return Promise.resolve({ data: null, error: null }) };
+  P.sb = { from: t => new Q(t), rpc };
+  P.me = { role: 'admin', live: true, uid: 'p-admin', name: 'Office', id: 'admin' };
+  location.hash = '#/academics/students';
+};
+const open = async page => { const errs = []; page.on('pageerror', x => errs.push(x.message)); page.on('console', m => { if (m.type() === 'error' && !ignore.test(m.text())) errs.push(m.text()) }); page.on('dialog', d => d.accept());
+  await page.route('**/js/supabase.js', r => r.fulfill({ body: '', contentType: 'application/javascript' })); await page.goto('/portal/'); await page.evaluate(STUB); return errs };
+
+test('live cohorts: filter, bulk-assign students, add a cohort, enrol a whole cohort, mark a cohort present', async ({ page }) => {
+  const errs = await open(page);
+  // students tab: cohort column and filter; the student without a cohort shows a dash
+  await expect(page.locator('#acStu tbody tr')).toHaveCount(4); await expect(page.locator('#acStu tbody tr').first()).toContainText('1기');
+  await page.selectOption('select[data-change=acCohortFilter]', 'none'); await expect(page.locator('#acStu tbody tr')).toHaveCount(1);
+  // bulk: show everyone without a cohort, select them all, put them in cohort 2
+  await page.locator('#acStu thead input[type=checkbox]').check(); await expect(page.locator('#pickN')).toHaveText('1');
+  await page.selectOption('#pickCoh', { label: '2. 2기' }); await page.click('[data-act=stuBulk]');
+  expect(await page.evaluate(() => __calls.filter(c => c[0] === 'set_student_cohort').pop()[1])).toEqual({ p_students: ['s4'], p_cohort: 'k2' });
+  await page.selectOption('select[data-change=acCohortFilter]', 'k2'); await expect(page.locator('#acStu tbody tr')).toHaveCount(2);
+  // cohorts tab: counts, add a cohort
+  await page.click('[data-act=acTab][data-t=cohorts]'); await expect(page.locator('#acBody tbody tr')).toHaveCount(2); await expect(page.locator('#acBody tbody tr').nth(1)).toContainText('2');
+  await page.click('[data-act=cohForm]:not([data-id])'); await expect(page.locator('form[data-submit=cohSave] input[name=number]')).toHaveValue('3');
+  await page.fill('input[name=name]', 'Cohort 3'); await page.fill('input[name=name_ko]', '3기'); await page.click('form[data-submit=cohSave] .btn.dk');
+  await expect(page.locator('#acBody tbody tr')).toHaveCount(3);
+  expect(await page.evaluate(() => __calls.find(c => c[0] === 'insert:cohorts')[1])).toMatchObject({ number: 3, name: 'Cohort 3', name_ko: '3기', active: true });
+  // offering for cohort 1 only: the table shows it, and a whole cohort is enrolled with one click
+  await page.click('[data-act=acTab][data-t=offerings]'); await expect(page.locator('#acBody tbody tr').first()).toContainText('1기');
+  await page.click('#acBody tbody tr'); await expect(page.locator('form[data-submit=cohEnroll]')).toContainText('1기 전용');
+  await page.selectOption('form[data-submit=cohEnroll] select', 'k1'); await page.click('form[data-submit=cohEnroll] .btn');
+  expect(await page.evaluate(() => __calls.filter(c => c[0] === 'enroll_cohort').pop()[1])).toEqual({ p_cohort: 'k1', p_offering: 'o1' });
+  // attendance page: pick a cohort and mark it
+  await page.evaluate(() => { P.close(); location.hash = '#/attendance' }); await expect(page.locator('#caCoh')).toBeVisible();
+  await expect(page.locator('#caLes option')).toHaveCount(1); await expect(page.locator('#caCoh')).toHaveValue('k1');
+  await page.click('[data-act=caMark][data-on="1"]');
+  expect(await page.evaluate(() => __calls.filter(c => c[0] === 'mark_cohort_attendance').pop()[1])).toEqual({ p_lesson: 'l1', p_cohort: 'k1', p_on: true });
+  expect(errs).toEqual([]);
+});
