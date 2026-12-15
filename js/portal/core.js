@@ -126,8 +126,8 @@ const NAV = {
 };
 const TABS = { student: ['dashboard', 'courses', 'assignments', 'exams', 'grades'], professor: ['dashboard', 'courses', 'bank', 'videos', 'calendar'], admin: ['dashboard', 'admissions', 'students', 'offerings', 'attendance'] };
 // a real admin account also gets the live academic-structure screen (js/portal/live.js)
-const LIVE_TABS = ['dashboard', 'academics', 'finals', 'students', 'admissions'];
-const liveNav = r => r === 'admin' && P.me.live ? [...NAV.admin.slice(0, 6), ['academics', '학사 구조 (실제)', 'Academic structure (live)', 'book'], ['finals', '성적 확정 (실제)', 'Final grades (live)', 'grade'], ...NAV.admin.slice(6)] : NAV[r];
+const LIVE_TABS = ['dashboard', 'academics', 'finals', 'comms', 'admissions'];
+const liveNav = r => r === 'admin' && P.me.live ? [...NAV.admin.slice(0, 6), ['academics', '학사 구조 (실제)', 'Academic structure (live)', 'book'], ['finals', '성적 확정 (실제)', 'Final grades (live)', 'grade'], ['comms', '공지·증명서 (실제)', 'Notices & documents (live)', 'cal'], ...NAV.admin.slice(6)] : NAV[r];
 const ROLE_LBL = { student: ['학생', 'Student'], professor: ['교수', 'Faculty'], admin: ['행정실', 'Academic office'] };
 function badge(id) { const r = P.me.role; if (P.me.live && r !== 'admin') return 0; if (r === 'admin') { if (id === 'admissions') return P.db.apps.filter(a => ['applied', 'docs'].includes(a.stage)).length; if (id === 'documents') return P.db.docs.filter(d => d.status === 'pending').length }
   if (r === 'professor' && id === 'courses') return P.db.subs.filter(u => P.db.offs.find(o => o.id === P.db.assigns.find(a => a.id === u.a).off).prof === P.me.id && u.score == null).length;
@@ -168,7 +168,7 @@ function setPwView() {
 }
 function render() {
   const app = $('#app'); P.close();
-  const bar = $('.demo-bar span'); if (bar) bar.textContent = P.me && P.me.live ? T(P.me.role === 'admin' ? '실제 계정 — ‘학사 구조 (실제)’·‘성적 확정 (실제)’ 화면만 실제 DB이고, 나머지 화면은 아직 데모 데이터입니다' : '실제 계정 — 대시보드·내 과목·과제·시험·성적은 실제 데이터이고, 나머지 화면은 아직 연결 전입니다', P.me.role === 'admin' ? 'Real account — only “Academic structure (live)” and “Final grades (live)” use the real database; other screens are still demo data' : 'Real account — dashboard, courses, assignments, exams and grades use real data; the other screens are not connected yet') : T('데모 모드 — 모든 데이터는 가짜이며 이 브라우저에만 저장됩니다', 'Demo mode: fake data, stored in this browser only');
+  const bar = $('.demo-bar span'); if (bar) bar.textContent = P.me && P.me.live ? T(P.me.role === 'admin' ? '실제 계정 — ‘학사 구조’·‘성적 확정’·‘공지·증명서’(실제) 화면만 실제 DB이고, 나머지 화면은 아직 데모 데이터입니다' : '실제 계정 — 대시보드·내 과목·과제·시험·성적·일정·공지·증명서는 실제 데이터이고, 나머지 화면은 아직 연결 전입니다', P.me.role === 'admin' ? 'Real account — only “Academic structure”, “Final grades” and “Notices & documents” (live) use the real database; other screens are still demo data' : 'Real account — dashboard, courses, assignments, exams, grades, calendar and documents use real data; the other screens are not connected yet') : T('데모 모드 — 모든 데이터는 가짜이며 이 브라우저에만 저장됩니다', 'Demo mode: fake data, stored in this browser only');
   if (P.setPw) { app.innerHTML = setPwView(); return }
   if (!P.me) { app.innerHTML = loginView(); document.title = 'Portal · Gateway Asia ADVANCE'; return }
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); if (!parts.length) parts.push('dashboard'); P.route = parts;
