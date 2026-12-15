@@ -143,3 +143,22 @@ table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#fafbfd}
 .fdoc table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}.fdoc td,.fdoc th{border:1px solid #bbb;padding:6px 9px;text-align:left}
 .list>*>svg,.les>svg{width:20px;height:20px;flex:none;color:#8a90a2}
 .chip svg{width:14px;height:14px}
+
+/* ---- phase 6: taking an exam (full-screen, above everything) ---- */
+.xt{position:fixed;inset:0;z-index:300;background:#eef0f6;overflow:auto;color:var(--ink)}
+.xt-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:14px max(20px,calc(50% - 360px));background:#fff;border-bottom:1px solid #e2e5ee}
+.xt-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xt-time{font:600 20px/1 'Inter Tight',Inter,sans-serif;font-variant-numeric:tabular-nums;padding:8px 14px;border-radius:99px;background:var(--ink);color:#fff}
+.xt-time.low{background:#a52d26}
+.xt-body{max-width:720px;margin:0 auto;padding:22px 20px}
+.xq{border:0;margin:0 0 16px;padding:22px;background:#fff;border-radius:24px;min-width:0}
+.xq legend{display:flex;gap:10px;align-items:center;padding:0;margin-bottom:10px;float:left;width:100%}
+.xq legend+*{clear:both}
+.xn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700}
+.xp{font-size:12px;color:#6b728a;font-weight:600}
+.xt-p{white-space:pre-wrap;line-height:1.6;font-weight:600;margin-bottom:12px}
+.xo{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line,#e2e5ee);border-radius:16px;margin-bottom:8px;cursor:pointer;line-height:1.5}
+.xo:has(input:checked){border-color:var(--ink);background:#f1f3fa}
+.xo input{margin-top:4px;accent-color:var(--ink)}
+@media (max-width:600px){.xt-bar{padding:12px 16px}.xt-body{padding:16px 14px}.xq{padding:18px;border-radius:20px}}
+@media (prefers-reduced-motion:reduce){.xt *{transition:none!important}}
