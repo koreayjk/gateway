@@ -13,3 +13,6 @@ They are stock placeholders for the design proposal. Replace with the center's o
 | field-1.jpg | https://stocksnap.io/photo/book-bible-IA76WO3XF2 (CC0, Aaron Burden) |
 | field-2.jpg | https://www.rawpixel.com/image/3292100/free-photo-image-aeroplane-air-airplane-pictures-im (CC0) |
 | field-3.jpg | https://www.rawpixel.com/image/5907272/photo-image-public-domain-hand-free (CC0) |
+
+## Logo
+`logo-gateway.svg` (wordmark, white) and `logo-gateway-mark.svg` (mark) are Gateway Seminary's artwork, copied from gs.edu. They belong to Gateway Seminary and are used here only in this design proposal until Gateway approves their use. Do not recolour or alter them.
