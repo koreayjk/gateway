@@ -3,7 +3,9 @@
 // (supabase/migrations). NEVER put the service-role key here or anywhere in this repo.
 window.GW_SUPABASE = {
   url: 'https://gvgduqmqcducfqlzbbei.supabase.co',
-  anonKey: 'sb_publishable_SK9hq17XEkqqud8pEowkOA_BwiL-80V'
+  anonKey: 'sb_publishable_SK9hq17XEkqqud8pEowkOA_BwiL-80V',
+  // Cloudflare Turnstile SITE key (public by design) for the online application. Empty = the form says "not open yet".
+  turnstileSiteKey: ''
 };
 let supabasePromise = null;
 function getSupabase() {
