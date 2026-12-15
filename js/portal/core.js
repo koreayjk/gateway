@@ -50,7 +50,7 @@ function seed() {
   const T = (k, e) => k + '\u0001' + e; // bilingual marker, resolved by esc() at render time
   const d = n => NOW + n * DAY;
   const S = [['김하준', 'Hajun Kim'], ['이서연', 'Seoyeon Lee'], ['박민재', 'Minjae Park'], ['최지우', 'Jiwoo Choi'], ['정유나', 'Yuna Jung'], ['강도윤', 'Doyun Kang'], ['조수아', 'Sua Cho'], ['윤재현', 'Jaehyun Yoon'], ['임나은', 'Naeun Lim'], ['한지호', 'Jiho Han'], ['오세린', 'Serin Oh'], ['신예준', 'Yejun Shin']];
-  const students = S.map((n, i) => ({ id: 'S27' + String(i + 1).padStart(2, '0'), name: n[0], en: n[1], email: `student${i + 1}@example.invalid`, status: i === 9 ? 'leave' : i === 10 ? 'completed' : 'active', admitted: '2027-01-1' + (i % 9), goal: [24, 12, 48, 24, 24, 12, 48, 24, 24, 24, 12, 24][i], phone: '010-0000-' + String(1000 + i * 37), note: '', hist: [{ at: d(-90), to: 'active', why: T('입학', 'Admitted') }] }));
+  const students = S.map((n, i) => ({ id: 'S27' + String(i + 1).padStart(2, '0'), name: n[0], en: n[1], email: `student${i + 1}@example.invalid`, status: i === 9 ? 'leave' : i === 10 ? 'completed' : 'active', admitted: '2027-01-1' + (i % 9), goal: [24, 12, 48, 24, 24, 12, 48, 24, 24, 24, 12, 24][i], coh: i < 6 ? 1 : 2, phone: '010-0000-' + String(1000 + i * 37), note: '', hist: [{ at: d(-90), to: 'active', why: T('입학', 'Admitted') }] }));
   students[9].hist.push({ at: d(-20), to: 'leave', why: '개인 사정 (데모)' });
   const profs = [{ id: 'P01', name: '박성호 교수', en: 'Prof. Sungho Park', title: '신약학', email: 'prof1@example.invalid' }, { id: 'P02', name: '이은혜 교수', en: 'Prof. Eunhye Lee', title: '구약학', email: 'prof2@example.invalid' }, { id: 'P03', name: '정요한 교수', en: 'Prof. Johan Jung', title: '실천신학', email: 'prof3@example.invalid' }];
   const courses = [['ADV101', '성경 개론', 'Bible Survey', 3, 'christian'], ['ADV110', '구약개관', 'Old Testament Survey', 3, 'christian'], ['ADV120', '신약개관', 'New Testament Survey', 3, 'christian'], ['ADV201', '조직신학 입문', 'Intro to Systematic Theology', 3, 'christian'], ['ADV210', '교회사 개관', 'Church History Survey', 3, 'christian'], ['ADV301', '설교의 기초', 'Foundations of Preaching', 3, 'ministry'], ['ADV310', '리더십 원리', 'Principles of Leadership', 3, 'leadership'], ['ADV320', '선교학 입문', 'Intro to Missiology', 3, 'ministry']]
@@ -97,7 +97,7 @@ function seed() {
   const trend = [14, 16, 19, 22, 21, 27, 32, 35];
   return { v: 1, students, profs, courses, offs, mods, lessons, enr, prog, assigns, subs, questions, KEYS, exams, attempts, ann, events, live, apps, stages, docs, trend, accounts: [] };
 }
-function load() { try { const x = JSON.parse(localStorage.getItem('gw.demo.v1')); if (x && x.v === 1) return x } catch (e) {} return seed() }
+function load() { try { const x = JSON.parse(localStorage.getItem('gw.demo.v1')); if (x && x.v === 1) { x.students.forEach((s, i) => { if (s.coh === undefined) s.coh = i < 6 ? 1 : 2 }); return x } } catch (e) {} return seed() }
 function save() { try { localStorage.setItem('gw.demo.v1', JSON.stringify(P.db)) } catch (e) {} }
 
 /* ---------- lookups + grade engine ---------- */
@@ -146,6 +146,8 @@ function shell(title, body, active) {
 P.modal = (html, o = {}) => { P.close(); const ov = document.createElement('div'); ov.className = 'ov' + (o.drawer ? ' dr' : ''); ov.id = 'ov'; ov.innerHTML = `<div class="md${o.wide ? ' wide' : ''}" role="dialog" aria-modal="true">${html}</div>`; ov.addEventListener('mousedown', e => { if (e.target === ov) P.close() }); document.body.appendChild(ov); const f = ov.querySelector('input,select,textarea,button:not(.x)'); f && f.focus() };
 P.close = () => { const o = $('#ov'); o && o.remove() };
 addEventListener('keydown', e => { if (e.key === 'Escape') P.close() });
+const COHORTS = [{ n: 1, ko: '1기', en: 'Cohort 1' }, { n: 2, ko: '2기', en: 'Cohort 2' }];   // demo only; the real database has its own cohorts table
+const cohLbl = n => { const c = COHORTS.find(x => x.n === n); return c ? T(c.ko, c.en) : '–' };
 const mdHead = t => `<h2>${t}<button class="x" data-act="close" aria-label="Close">✕</button></h2>`;
 
 /* ---------- login ---------- */

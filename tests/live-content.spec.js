@@ -110,3 +110,10 @@ test('professor: marks who attended in person, and attaches homework to a lectur
   await page.fill('.md input[name=title]', 'HW 1'); await page.fill('.md input[name=due]', '2030-01-01T10:00'); await page.fill('.md input[name=points]', '10'); await page.click('.md form .btn.dk');
   expect(await page.evaluate(() => __DB_assign())).toMatchObject({ title: 'HW 1', lesson_id: 'l1', offering_id: 'o1' }); expect(errs).toEqual([]);
 });
+test('professor: one click ticks a whole cohort for in-person attendance', async ({ page }) => {
+  const errs = watchErrors(page); await open(page, 'professor', { student_records: [{ student_id: 'u-stu', cohort_id: 'k1' }], cohorts: [{ id: 'k1', number: 1, name: 'Cohort 1', name_ko: '1기' }] });
+  await page.click('.cc'); await page.locator('[data-act=lcAttend][data-l=l1]').click(); await expect(page.locator('.md')).toContainText('1기 (1)');
+  await expect(page.locator('.md input[name=s]')).not.toBeChecked(); await page.click('[data-act=lcAttendCoh][data-on="1"]'); await expect(page.locator('.md input[name=s]')).toBeChecked();
+  await page.click('[data-act=lcAttendCoh]:not([data-on="1"])'); await expect(page.locator('.md input[name=s]')).not.toBeChecked(); await page.click('[data-act=lcAttendCoh][data-on="1"]');
+  await page.click('.md form .btn.dk'); expect(await page.evaluate(() => __calls.filter(c => c[0] === 'mark_offline_attendance').pop()[1])).toEqual({ p_lesson: 'l1', p_students: ['u-stu'] }); expect(errs).toEqual([]);
+});
