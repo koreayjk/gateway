@@ -15,7 +15,7 @@
 <div id="layout-top"></div><script src="../js/site.js"></script><script>Site.top()</script>
 <main id="main" tabindex="-1">
 <section class="phero">
-<div class="wrap"><div class="eyebrow"><k>교수진</k><e>Faculty</e></div><h1 class="d" style="margin-top:16px"><k>현장에서 가르치고<br>현장을 아는 교수진.</k><e>Teachers who know<br>the field.</e></h1><p class="lead"><k>ADVANCE 과정을 가르치는 교수진을 소개합니다. 이름과 소개는 게이트웨이 확인 후 공개됩니다. <span class="verify">[확인]</span></k><e>Meet the faculty who teach ADVANCE. Names and bios are published once Gateway confirms them. <span class="verify">[confirm]</span></e></p></div>
+<div class="wrap"><div class="eyebrow"><k>교수진</k><e>Faculty</e></div><h1 class="d" style="margin-top:16px"><k>현장에서 가르치고<br>현장을 아는 교수진.</k><e>Teachers who know<br>the field.</e></h1><p class="lead"><k>ADVANCE 과정을 가르치는 교수진을 소개합니다. 직함, 강의 분야와 약력은 게이트웨이 확인 후 채워집니다. <span class="verify">[확인]</span></k><e>Meet the faculty who teach ADVANCE. Titles, lecture areas and biographies are added once Gateway confirms them. <span class="verify">[confirm]</span></e></p></div>
 </section>
 <section class="sec light"><div class="wrap">
 <div class="fac-grid" id="fac" aria-live="polite"></div>
@@ -29,12 +29,12 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const kk = (k, e) => `<k>${esc(k)}</k><e>${esc(e || k)}</e>`, el = document.getElementById('fac');
   if (!FACULTY.length) {
-    el.innerHTML = [1, 2, 3].map(() => `<article class="fac empty" aria-hidden="true"><div class="fp"><span></span></div><div class="fb"><h3>&nbsp;</h3><p class="ft">&nbsp;</p><p class="fd">&nbsp;</p></div></article>`).join('');
+    el.innerHTML = [1, 2, 3].map(() => `<article class="fac empty" aria-hidden="true"><div class="fp"><span></span></div>${f.soon ? `<span class="fsoon"><k>예정</k><e>Upcoming</e></span>` : ''}<div class="fb"><h3>&nbsp;</h3><p class="ft">&nbsp;</p><p class="fd">&nbsp;</p></div></article>`).join('');
     document.getElementById('facNote').innerHTML = '<k>교수진 정보는 게이트웨이 확인 후 이곳에 게시됩니다. <span class="verify">[확인]</span></k><e>Faculty profiles will appear here once confirmed by Gateway. <span class="verify">[confirm]</span></e>';
     return;
   }
-  el.innerHTML = FACULTY.map(f => `<article class="fac"><div class="fp">${f.photo ? `<img src="../${esc(f.photo)}" alt="" loading="lazy">` : `<span aria-hidden="true">${esc((f.en || f.ko || '?').trim()[0])}</span>`}</div>
-<div class="fb"><h3>${kk(f.ko, f.en)}</h3><p class="ft">${kk(f.titleKo, f.titleEn)}</p>${f.areaKo || f.areaEn ? `<p class="fa">${kk(f.areaKo, f.areaEn)}</p>` : ''}${f.bioKo || f.bioEn ? `<p class="fd">${kk(f.bioKo, f.bioEn)}</p>` : ''}</div></article>`).join('');
+  el.innerHTML = FACULTY.map(f => `<article class="fac"><div class="fp">${f.photo ? `<img src="../${esc(f.photo)}" alt="${esc(f.ko)}" loading="lazy" width="640" height="800">` : `<span aria-hidden="true">${esc((f.en || f.ko || '?').trim()[0])}</span>`}</div>
+${f.soon ? `<span class="fsoon"><k>예정</k><e>Upcoming</e></span>` : ''}<div class="fb"><h3>${kk(f.ko, f.en)}</h3><p class="ft">${kk(f.titleKo, f.titleEn)}</p>${f.areaKo || f.areaEn ? `<p class="fa">${kk(f.areaKo, f.areaEn)}</p>` : ''}${f.bioKo || f.bioEn ? `<p class="fd">${kk(f.bioKo, f.bioEn)}</p>` : ''}</div></article>`).join('');
 })();
 </script>
 </body>
