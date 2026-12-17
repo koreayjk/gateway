@@ -48,6 +48,7 @@
 <div class="fm-b"><h2 id="fmT">${kk(f.ko, f.en)}</h2><p class="ft">${kk(f.titleKo, f.titleEn)}${f.soon ? ` · <b><k>예정</k><e>Upcoming</e></b>` : ''}</p>
 ${row('강의 분야', 'Lecture area', f.areaKo || f.areaEn ? `<p>${kk(f.areaKo, f.areaEn)}</p>` : `<p>${dash}</p>`)}
 ${row('학력', 'Education', edu)}
+${f.careerKo ? row('이력', 'Career', `<ul>${f.careerKo.map(x => `<li>${kk(x)}</li>`).join('')}</ul>`) : ''}
 ${row('소개', 'About', f.bioKo || f.bioEn ? `<p>${kk(f.bioKo, f.bioEn)}</p>` : `<p>${dash}</p>`)}</div></div>`;
     document.body.appendChild(m); document.body.classList.add('fm-open');
     m.querySelector('.fm-x').focus();
