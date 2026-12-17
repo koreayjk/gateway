@@ -6,7 +6,7 @@ const Site = (() => {
   const page = document.body.dataset.page || '';
   const L = (k, e) => `<k>${k}</k><e>${e}</e>`;
   const NAV = [
-    ['about', '소개', 'About'], ['programs', '과정', 'Programs'],
+    ['about', '소개', 'About'], ['programs', '과정', 'Programs'], ['faculty', '교수진', 'Faculty'],
     ['admissions', '입학', 'Admissions'], ['contact', '문의', 'Contact']
   ];
   let lang = 'ko';

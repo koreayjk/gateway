@@ -230,3 +230,19 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 /* Gateway logo (official artwork is white, so the header is navy) */
 .brand.lg img{display:block;height:34px;width:auto}
 .brand.lg small{padding-left:12px;margin-left:2px;border-left:1px solid rgba(255,255,255,.25);line-height:20px}
+
+/* faculty page */
+.fac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+.fac{background:#fff;border:1px solid var(--lineD,#e4e8f0);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.fac .fp{aspect-ratio:4/5;background:linear-gradient(180deg,#e9eef8,#dbe3f1);display:grid;place-items:center;overflow:hidden}
+.fac .fp img{width:100%;height:100%;object-fit:cover;display:block}
+.fac .fp span{font:600 72px/1 var(--display);color:#0A1830;opacity:.35}
+.fac .fb{padding:20px 22px 24px}
+.fac h3{font-size:20px;margin:0 0 4px;color:#0A1830}
+.fac .ft{margin:0;font-weight:500;color:#27385c;font-size:15px}
+.fac .fa{margin:2px 0 0;color:var(--acc-ink);font-size:13px;font-weight:500}
+.fac .fd{margin:12px 0 0;color:var(--mute);font-size:14px;line-height:1.65}
+.fac.empty .fp span,.fac.empty h3,.fac.empty .ft,.fac.empty .fd{background:#e6ebf4;border-radius:8px;color:transparent;opacity:1}
+.fac.empty .fp{background:#eef2fa}.fac.empty .fp span{width:96px;height:96px;border-radius:50%}
+.fac.empty h3{width:60%}.fac.empty .ft{width:40%}.fac.empty .fd{width:90%}
+.fac-note{margin-top:22px}
