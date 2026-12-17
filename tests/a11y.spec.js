@@ -4,7 +4,7 @@ const AxeBuilder = require('@axe-core/playwright').default;
 const run = async page => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.filter(v => ['serious', 'critical'].includes(v.impact));
 const fmt = v => v.map(x => `${x.id}: ${x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`);
 
-for (const path of ['/', '/about/', '/programs/', '/admissions/', '/contact/'])
+for (const path of ['/', '/about/', '/faculty/', '/programs/', '/admissions/', '/contact/'])
   test('public page ' + path, async ({ page }) => { await page.goto(path); await page.waitForLoadState('networkidle'); expect(fmt(await run(page))).toEqual([]) });
 
 for (const role of ['student', 'professor', 'admin'])

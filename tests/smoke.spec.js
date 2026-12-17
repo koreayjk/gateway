@@ -4,7 +4,7 @@ const watch = page => { const e = []; page.on('pageerror', x => e.push(x.message
 
 test('public pages load without errors and carry the proposal banner + noindex', async ({ page }) => {
   const errs = watch(page);
-  for (const p of ['/', '/programs/', '/admissions/', '/about/', '/contact/']) {
+  for (const p of ['/', '/programs/', '/faculty/', '/admissions/', '/about/', '/contact/']) {
     await page.goto(p); await expect(page.locator('.prop')).toBeVisible();
     expect(await page.locator('meta[name=robots]').getAttribute('content')).toContain('noindex');
   }
