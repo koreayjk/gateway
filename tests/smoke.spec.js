@@ -57,3 +57,13 @@ test('demo: a certificate is one Letter page with the Gateway logo', async ({ pa
   await expect(page.locator('.md')).toContainText('Letter'); expect(await page.evaluate(() => document.querySelector('#cert').scrollHeight)).toBeLessThanOrEqual(1056);
   await page.emulateMedia({ media: 'print' }); const pages = await page.evaluate(() => Math.ceil(document.querySelector('#cert').getBoundingClientRect().height / 1056 - 0.001)); expect(pages).toBe(1); expect(errs).toEqual([]);
 });
+
+test('faculty: cards open a detail dialog, Escape closes it, no face-revealing name', async ({ page }) => {
+  await page.goto('/faculty/');
+  await expect(page.locator('.fac')).toHaveCount(7);
+  await expect(page.locator('body')).not.toContainText('김혁');
+  await page.locator('.fac').first().click();
+  await expect(page.locator('#facModal [role=dialog]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#facModal')).toHaveCount(0);
+});

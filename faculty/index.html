@@ -33,8 +33,28 @@
     document.getElementById('facNote').innerHTML = '<k>교수진 정보는 게이트웨이 확인 후 이곳에 게시됩니다. <span class="verify">[확인]</span></k><e>Faculty profiles will appear here once confirmed by Gateway. <span class="verify">[confirm]</span></e>';
     return;
   }
-  el.innerHTML = FACULTY.map(f => `<article class="fac"><div class="fp">${f.photo ? `<img src="../${esc(f.photo)}" alt="${esc(f.ko)}" loading="lazy" width="640" height="800">` : `<span aria-hidden="true">${esc((f.en || f.ko || '?').trim()[0])}</span>`}</div>
-${f.soon ? `<span class="fsoon"><k>예정</k><e>Upcoming</e></span>` : ''}<div class="fb"><h3>${kk(f.ko, f.en)}</h3><p class="ft">${kk(f.titleKo, f.titleEn)}</p>${f.areaKo || f.areaEn ? `<p class="fa">${kk(f.areaKo, f.areaEn)}</p>` : ''}${f.bioKo || f.bioEn ? `<p class="fd">${kk(f.bioKo, f.bioEn)}</p>` : ''}</div></article>`).join('');
+  const dash = '<span class="verify"><k>[확인]</k><e>[confirm]</e></span>';
+  el.innerHTML = FACULTY.map((f, i) => `<button type="button" class="fac" data-i="${i}" aria-haspopup="dialog"><span class="fp">${f.photo ? `<img src="../${esc(f.photo)}" alt="" loading="lazy" width="640" height="800">` : `<span aria-hidden="true">${esc((f.en || f.ko || '?').trim()[0])}</span>`}</span>${f.soon ? `<span class="fsoon"><k>예정</k><e>Upcoming</e></span>` : ''}
+<span class="fb"><h3>${kk(f.ko, f.en)}</h3><span class="ft">${kk(f.titleKo, f.titleEn)}</span>${f.areaKo || f.areaEn ? `<span class="fa">${kk(f.areaKo, f.areaEn)}</span>` : ''}<span class="fmore"><k>자세히 보기</k><e>View details</e></span></span></button>`).join('');
+  let last = null;
+  const close = () => { const m = document.getElementById('facModal'); if (m) m.remove(); document.body.classList.remove('fm-open'); if (last) last.focus(); };
+  const open = i => {
+    const f = FACULTY[i]; close();
+    const edu = f.eduKo || f.eduEn ? `<ul>${(f.eduKo || f.eduEn).map((x, n) => `<li>${kk(x, (f.eduEn || [])[n])}</li>`).join('')}</ul>` : `<p>${dash}</p>`;
+    const row = (kh, eh, body) => `<section><h3>${kk(kh, eh)}</h3>${body}</section>`;
+    const m = document.createElement('div'); m.id = 'facModal'; m.className = 'fm';
+    m.innerHTML = `<div class="fm-box" role="dialog" aria-modal="true" aria-labelledby="fmT"><button type="button" class="fm-x" aria-label="Close">×</button>
+<div class="fm-ph">${f.photo ? `<img src="../${esc(f.photo)}" alt="">` : `<span class="fm-in" aria-hidden="true">${esc((f.en || f.ko).trim()[0])}</span>`}</div>
+<div class="fm-b"><h2 id="fmT">${kk(f.ko, f.en)}</h2><p class="ft">${kk(f.titleKo, f.titleEn)}${f.soon ? ` · <b><k>예정</k><e>Upcoming</e></b>` : ''}</p>
+${row('강의 분야', 'Lecture area', f.areaKo || f.areaEn ? `<p>${kk(f.areaKo, f.areaEn)}</p>` : `<p>${dash}</p>`)}
+${row('학력', 'Education', edu)}
+${row('소개', 'About', f.bioKo || f.bioEn ? `<p>${kk(f.bioKo, f.bioEn)}</p>` : `<p>${dash}</p>`)}</div></div>`;
+    document.body.appendChild(m); document.body.classList.add('fm-open');
+    m.querySelector('.fm-x').focus();
+    m.addEventListener('click', e => { if (e.target === m || e.target.closest('.fm-x')) close(); });
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('.fac'); if (b) { last = b; open(+b.dataset.i); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
 </script>
 </body>
