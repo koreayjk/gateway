@@ -25,6 +25,7 @@ const STUB = () => {
   const rpc = (name, a) => { __calls.push([name, a]);
     if (name === 'set_student_cohort') { DB.student_records.filter(r => a.p_students.includes(r.student_id)).forEach(r => r.cohort_id = a.p_cohort); return Promise.resolve({ data: a.p_students.length, error: null }) }
     if (name === 'enroll_cohort') { const ids = DB.student_records.filter(r => r.cohort_id === a.p_cohort).map(r => r.student_id); ids.forEach(s => DB.enrollments.push({ student_id: s, offering_id: a.p_offering, status: 'enrolled' })); return Promise.resolve({ data: ids.length, error: null }) }
+    if (name === 'set_student_protected') { DB.student_records.filter(r => a.p_students.includes(r.student_id)).forEach(r => r.protected = a.p_value); return Promise.resolve({ data: a.p_students.length, error: null }) }
     if (name === 'mark_cohort_attendance') return Promise.resolve({ data: 2, error: null });
     return Promise.resolve({ data: null, error: null }) };
   P.sb = { from: t => new Q(t), rpc };
@@ -60,5 +61,19 @@ test('live cohorts: filter, bulk-assign students, add a cohort, enrol a whole co
   await expect(page.locator('#caLes option')).toHaveCount(1); await expect(page.locator('#caCoh')).toHaveValue('k1');
   await page.click('[data-act=caMark][data-on="1"]');
   expect(await page.evaluate(() => __calls.filter(c => c[0] === 'mark_cohort_attendance').pop()[1])).toEqual({ p_lesson: 'l1', p_cohort: 'k1', p_on: true });
+  expect(errs).toEqual([]);
+});
+
+test('live: protected students are marked in bulk and in the detail drawer, and no contact form is offered', async ({ page }) => {
+  const errs = await open(page);
+  await page.locator('#acStu tbody tr input[type=checkbox]').first().check();
+  await page.click('[data-act=stuProt][data-v="1"]');
+  expect(await page.evaluate(() => __calls.filter(c => c[0] === 'set_student_protected').pop()[1])).toEqual({ p_students: ['s1'], p_value: true });
+  await expect(page.locator('#acStu tbody tr').first()).toContainText('보호');
+  await page.locator('#acStu tbody tr').first().locator('td').nth(1).dispatchEvent('click');
+  await expect(page.locator('.md')).toContainText('전화·주소는 저장하지 않습니다');
+  await expect(page.locator('.md input[name=phone]')).toHaveCount(0);
+  await page.click('.md [data-act=protToggle]');
+  expect(await page.evaluate(() => __calls.filter(c => c[0] === 'set_student_protected').pop()[1])).toEqual({ p_students: ['s1'], p_value: false });
   expect(errs).toEqual([]);
 });

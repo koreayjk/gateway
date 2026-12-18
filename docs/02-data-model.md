@@ -94,3 +94,6 @@ admissions, applications, (optional) billing_settings, tuition_accounts, tuition
 Extend `supabase/tests/run.sh` (PostgreSQL 16 in CI): for each role, what it can and cannot
 read or write — especially that a student can never read `question_keys`, unreleased scores,
 another student's submission, or submit after the deadline.
+
+## 보호 학생 (protected students)
+`student_records.protected` (사무처만 `set_student_protected`로 변경). 보호 학생은 `student_private`의 전화·주소가 저장되지 않으며(트리거), 지정 시 기존 값은 삭제됨. 근거: ADVANCE 운영 매뉴얼 Data Security(위험 지역 학생은 학번·비밀번호만 필요). 남은 일: 교수 화면에서 보호 학생 이름 가리기, 학번+비밀번호 로그인(이메일 없는 계정).
