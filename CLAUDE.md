@@ -1,4 +1,4 @@
-# CLAUDE.md — Gateway Seminary Asia · Advance Program
+# CLAUDE.md — Gateway Asia Bible Institute · ADVANCE Program
 
 > Read this file and `docs/01`–`05` at the start of every session.
 
@@ -16,6 +16,8 @@
 - **Status**: design proposal until Gateway approves. Keep a "Design proposal — not the official
   website" banner and `<meta name="robots" content="noindex,nofollow">` until then. Do not use the
   Gateway name or logo as official before approval.
+
+**Naming and wording rules (Gateway ADVANCE Local Center Operations Manual 2025-26, see `docs/06`)**: a center may not use "college", "university" or "seminary" in its name — use **Gateway Asia Bible Institute**. ADVANCE is a *non-accredited* program; centers are *not* satellite campuses; students get "ADVANCE certificates/diplomas from Gateway Seminary". Logo and photos need advance@gs.edu approval before publishing. Official certificates/transcripts come from Gateway (JOSEPH); ours are center copies.
 
 ## 2. Roles
 

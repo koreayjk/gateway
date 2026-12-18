@@ -1,6 +1,6 @@
 # Gateway Asia · ADVANCE
 
-게이트웨이 신학교 아시아지부 ADVANCE 프로그램 — 공개 홈페이지 + 통합 학사·강의 포털(학생·교수·행정실).
+Gateway Asia Bible Institute, Gateway Seminary의 ADVANCE 프로그램 — 공개 홈페이지 + 통합 학사·강의 포털(학생·교수·행정실).
 **디자인 제안 단계**입니다(`noindex`, 상단 배너). 게이트웨이 이름·로고는 본교 승인 후 사용합니다.
 
 ## 구조
