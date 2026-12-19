@@ -97,3 +97,6 @@ another student's submission, or submit after the deadline.
 
 ## 보호 학생 (protected students)
 `student_records.protected` (사무처만 `set_student_protected`로 변경). 보호 학생은 `student_private`의 전화·주소가 저장되지 않으며(트리거), 지정 시 기존 값은 삭제됨. 근거: ADVANCE 운영 매뉴얼 Data Security(위험 지역 학생은 학번·비밀번호만 필요). 남은 일: 교수 화면에서 보호 학생 이름 가리기, 학번+비밀번호 로그인(이메일 없는 계정).
+
+## 수료증·디플로마 (achievements)
+`programs.level` = certificate | diploma | leadership_diploma. `achievement_audit(student)`: 디플로마·리더십 디플로마는 각자 계산하고, 수료증은 가장 완성도 높은 것부터 채우며 **완성된 수료증이 쓴 과목은 다른 수료증에 쓰이지 않음**(매뉴얼 §9). 요건 과목이 없는 과정은 어떤 이수 과목이든 인정(예: 아무 4과목). 미완성 수료증은 과목을 잡아두지 않음. 근사 계산이며 최종 인정은 Gateway [확인]. 수료증별 필수 과목은 Academic Catalog를 받으면 관리자 화면(과정 → 필수·선택 과목)에서 입력.
