@@ -32,7 +32,7 @@ do $$ begin assert tst.err('insert into public.announcements (title, body, audie
 select set_config('request.jwt.claims', json_build_object('sub', :'s1')::text, true) as _ \gset
 do $$ begin assert (select count(*) from public.announcements) = 3 and (select count(*) from public.events) = 1, 's1 sees cohort, track and Berea notices'; end $$;
 select set_config('request.jwt.claims', json_build_object('sub', :'s2')::text, true) as _ \gset
-do $$ begin assert (select array_agg(title order by title) from public.announcements) = array['to INT', 'to cohort 1'], 's2 (other Berea) misses the Yangon notice'; end $$;
+do $$ begin assert (select array_agg(title order by title collate "C") from public.announcements) = array['to INT', 'to cohort 1'], 's2 (other Berea) misses the Yangon notice'; end $$;
 select set_config('request.jwt.claims', json_build_object('sub', :'s3')::text, true) as _ \gset
 do $$ begin assert (select count(*) from public.announcements) = 0, 's3 (other cohort and track) sees none'; end $$;
 
