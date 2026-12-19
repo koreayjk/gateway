@@ -176,3 +176,7 @@ Open points in the catalog text (marked `[확인]`): duplicate code CLP2421 in P
 
 `admission_docs` (migration `20270124000000`): the office files what an applicant sends (email, post, messenger) on the applicant's card. Applicants have no account, so only admins read/write; files live in the private bucket `admission-docs` (`<admission id>/<uuid>-<name>`), opened by 60-second signed URLs. The label is free text; which documents are required is the office's decision `[확인]`. There is no applicant-side upload and no automatic pastor-recommendation email yet.
 `achievement_audit` (migration `20270125000000`): among certificates, programs with listed courses are filled before open "any 12 hours" ones, so Christian Ministry/Ministry Essentials cannot swallow the courses taken for a specific certificate.
+
+## Instructor applications
+
+Gateway Seminary approves instructors; the center only receives the registration form and forwards it unchanged. `instructor_applications` (+ `instructor_app_files`, private bucket `instructor-docs`; migration `20270126000000`) records who applied, the form files, `sent_on` (forwarded to Gateway), `decided_on` and Gateway's reply. Status: received → sent → approved/declined; office-only RLS; nothing is emailed automatically (email is deferred). The form is Gateway's, so no form fields are modelled. After Gateway approves, the office invites the person as a professor with the existing invite flow.
