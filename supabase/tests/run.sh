@@ -34,3 +34,4 @@ psql -f supabase/tests/rls_test_budget.sql
 psql -f supabase/tests/rls_test_catalog_seed.sql
 psql -f supabase/tests/rls_test_admission_docs.sql
 psql -f supabase/tests/rls_test_catalog_audit.sql
+psql -f supabase/tests/rls_test_instructor_apps.sql
