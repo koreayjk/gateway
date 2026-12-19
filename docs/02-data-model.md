@@ -128,3 +128,9 @@ another student's submission, or submit after the deadline.
 - RPCs: `berea_overview(berea)` (leader/office dashboard: credits earned, in progress, plan; protected students never show an email), `leader_enroll` (leader enrols own students; shared or own-Berea classes only). `enroll_student` is now a thin office-only wrapper over `enroll_student_core`, which also refuses another Berea's local class.
 - UI: office → Academic structure → "베뢰아" tab, bulk assign on Students, Berea select on the offering form, "핵심 과목" on the course form; professor → "베뢰아" page (leader); student → "내 이수 계획" under Grades.
 - Limitation: a leader is a professor-role account (the invite function supports student/professor/admin only).
+
+## Grade scale, GPA and graduation (migration 20270118000000)
+- `grade_scale` seeded (only if empty) with the manual's 12 letters: A 94 (4.0) … D- 60 (0.7), F 0 (0.3). **[confirm]** F = 0.3 is as printed in the manual and looks odd; D- is seeded as *not* earning credit because the manual only says a D passes. The office edits rows in "Final grades".
+- `programs.min_gpa` defaults to 1.70 (C-, the manual's minimum for graduation); existing programs without a value were set to it.
+- Retakes: `academic_rows` marks only the best attempt of a course as counting toward GPA; the transcript still lists every attempt.
+- `graduation_applications` (student, program, English `printed_name`, status submitted → approved → issued, or rejected with a note). RPCs `apply_graduation` (student; program must be complete in `achievement_audit`; GW501/GW502) and `review_graduation` (office; GW503). UI: student card under Grades, office page "졸업 신청". The official certificate is issued by Gateway; this records the center copy.

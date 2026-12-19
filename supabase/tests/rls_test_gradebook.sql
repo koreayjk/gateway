@@ -77,6 +77,7 @@ select set_config('request.jwt.claims', json_build_object('sub', :'ad')::text, t
 set local role authenticated;
 do $$ begin
   assert tst.err($q$select public.finalize_grades('44444444-0000-4000-8000-000000000001')$q$) = 'GW202', 'not submitted yet';
+  delete from public.grade_scale;   -- the migration seeds the manual's 12 letters; this test uses its own four
   insert into public.grade_scale (letter, min_score, points, counts_gpa, earns_credit) values ('A', 90, 4.0, true, true), ('B', 80, 3.0, true, true), ('C', 70, 2.0, true, true), ('F', 0, 0.0, true, false);
   assert (select count(*) from public.grade_scale) = 4, 'scale saved';
 end $$;
