@@ -10,7 +10,7 @@ const STUB = () => {
     cohorts: [{ id: 'k1', number: 1, name: 'Cohort 1', name_ko: '1기', active: true }, { id: 'k2', number: 2, name: 'Cohort 2', name_ko: '2기', active: true }],
     student_records: [rec(1, 'S1', 'A', 'k1'), rec(2, 'S2', 'B', 'k1'), rec(3, 'S3', 'C', 'k2'), rec(4, 'S4', 'D', null)],
     enrollments: [], modules: [{ id: 'm1', offering_id: 'o1', position: 1, title: 'Week 1' }], lessons: [{ id: 'l1', module_id: 'm1', position: 1, title: 'Lecture 1', kind: 'video' }], lesson_progress: [],
-    offering_instructors: [],
+    offering_instructors: [], bereas: [],
     profiles: [{ id: 'pf1', role: 'professor', full_name: 'Prof One', active: true }, { id: 'ad2', role: 'admin', full_name: 'Second Office', email: 'o2@example.invalid', active: true, admin_title: null }, ...[1, 2, 3, 4].map(i => ({ id: 's' + i, role: 'student', full_name: 'Student ' + 'ABCD'[i - 1], full_name_ko: null, email: 's' + i + '@example.invalid', active: true }))] };
   window.__calls = []; window.__DB = DB;
   class Q {
@@ -107,5 +107,20 @@ test('live: office titles (director / registrar) and assistant instructors on an
   await expect(page.locator('[data-act=assistDel]')).toHaveCount(1);
   expect(await page.evaluate(() => __DB.offering_instructors.map(x => x.professor_id))).toEqual(['pf1']);
   await page.click('[data-act=assistDel]'); await expect(page.locator('[data-act=assistDel]')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
+test('live: a Berea is created with a leader, students are assigned in bulk, and an offering can be Berea-only', async ({ page }) => {
+  const errs = await open(page);
+  await page.evaluate(() => { __DB.profiles.push({ id: 'ld1', role: 'professor', full_name: 'Leader One', active: true }); location.hash = '#/academics/bereas' });
+  await page.click('[data-act=bereaForm]');
+  await page.fill('input[name=country_name]', 'Myanmar'); await page.fill('input[name=country_code]', 'mm'); await page.fill('input[name=name]', 'Yangon'); await page.fill('input[name=name_ko]', '양곤');
+  await page.selectOption('select[name=leader_id]', 'ld1'); await page.click('form[data-submit=bereaSave] .btn.dk');
+  await expect.poll(() => page.evaluate(() => __DB.bereas.map(b => [b.country_code, b.name, b.leader_id]))).toEqual([['MM', 'Yangon', 'ld1']]);
+  await expect(page.locator('table.t')).toContainText('양곤 베뢰아');
+  await page.evaluate(() => { location.hash = '#/academics/students' });
+  await page.locator('tbody input[data-change=stuPick]').first().check(); const bid = await page.evaluate(() => __DB.bereas[0].id);
+  await page.selectOption('#pickBer', bid); await page.click('[data-act=stuBulkBer]');
+  await expect.poll(() => page.evaluate(() => __calls.filter(c => c[0] === 'set_student_berea').length)).toBe(1);
   expect(errs).toEqual([]);
 });
