@@ -10,8 +10,9 @@ const STUB = () => {
     cohorts: [{ id: 'k1', number: 1, name: 'Cohort 1', name_ko: '1기', active: true }, { id: 'k2', number: 2, name: 'Cohort 2', name_ko: '2기', active: true }],
     student_records: [rec(1, 'S1', 'A', 'k1'), rec(2, 'S2', 'B', 'k1'), rec(3, 'S3', 'C', 'k2'), rec(4, 'S4', 'D', null)],
     enrollments: [], modules: [{ id: 'm1', offering_id: 'o1', position: 1, title: 'Week 1' }], lessons: [{ id: 'l1', module_id: 'm1', position: 1, title: 'Lecture 1', kind: 'video' }], lesson_progress: [],
-    profiles: [1, 2, 3, 4].map(i => ({ id: 's' + i, role: 'student', full_name: 'Student ' + 'ABCD'[i - 1], full_name_ko: null, email: 's' + i + '@example.invalid', active: true })) };
-  window.__calls = [];
+    offering_instructors: [],
+    profiles: [{ id: 'pf1', role: 'professor', full_name: 'Prof One', active: true }, { id: 'ad2', role: 'admin', full_name: 'Second Office', email: 'o2@example.invalid', active: true, admin_title: null }, ...[1, 2, 3, 4].map(i => ({ id: 's' + i, role: 'student', full_name: 'Student ' + 'ABCD'[i - 1], full_name_ko: null, email: 's' + i + '@example.invalid', active: true }))] };
+  window.__calls = []; window.__DB = DB;
   class Q {
     constructor(t) { this.t = t; this.f = []; this.op = 'select' }
     select() { return this } order() { return this } eq(c, v) { this.f.push([c, v]); return this } in(c, vs) { this.f.push([c, x => vs.includes(x)]); return this }
@@ -20,6 +21,7 @@ const STUB = () => {
     run() { const rows = DB[this.t] || [], m = x => this.f.every(([c, v]) => typeof v === 'function' ? v(x[c]) : x[c] === v);
       if (this.op === 'insert') { const row = { id: id(), active: true, ...this.r }; rows.push(row); __calls.push(['insert:' + this.t, this.r]); return { data: row, error: null } }
       if (this.op === 'update') { rows.filter(m).forEach(x => Object.assign(x, this.r)); __calls.push(['update:' + this.t, this.r]); return { data: null, error: null } }
+      if (this.op === 'delete') { DB[this.t] = rows.filter(x => !m(x)); __calls.push(['delete:' + this.t, null]); return { data: null, error: null } }
       return { data: rows.filter(m), error: null } }
   }
   const rpc = (name, a) => { __calls.push([name, a]);
@@ -90,5 +92,20 @@ test('live: a program has a level and its requirement courses can be set', async
   await page.click('[data-act=progReq]'); await expect(page.locator('form[data-submit=progReqSave]')).toContainText('TST-101');
   await page.selectOption('form[data-submit=progReqSave] select', 'required'); await page.click('form[data-submit=progReqSave] .btn.dk');
   expect(await page.evaluate(() => __calls.find(c => c[0] === 'insert:program_requirements')[1])).toMatchObject([{ course_id: 'c1', kind: 'required' }]);
+  expect(errs).toEqual([]);
+});
+
+test('live: office titles (director / registrar) and assistant instructors on an offering', async ({ page }) => {
+  const errs = await open(page);
+  await page.evaluate(() => { location.hash = '#/academics/staff' });
+  await expect(page.locator('select[data-change=staffTitle]')).toHaveCount(1);
+  await page.selectOption('select[data-change=staffTitle]', 'registrar');
+  await expect.poll(() => page.evaluate(() => __calls.filter(c => c[0] === 'set_admin_title').map(c => c[1]))).toEqual([{ p_user: 'ad2', p_title: 'registrar' }]);
+  await page.evaluate(() => { location.hash = '#/academics/offerings' }); await page.click('tr[data-act=offDetail]');
+  await expect(page.locator('#ov')).toContainText('보조 강사 없음');
+  await page.selectOption('select[name=pid]', 'pf1'); await page.click('form[data-submit=assistAdd] button');
+  await expect(page.locator('[data-act=assistDel]')).toHaveCount(1);
+  expect(await page.evaluate(() => __DB.offering_instructors.map(x => x.professor_id))).toEqual(['pf1']);
+  await page.click('[data-act=assistDel]'); await expect(page.locator('[data-act=assistDel]')).toHaveCount(0);
   expect(errs).toEqual([]);
 });

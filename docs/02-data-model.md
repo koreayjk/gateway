@@ -111,3 +111,12 @@ another student's submission, or submit after the deadline.
 ## Fee tally (migration 20270115000000)
 - `fee_rates` (office only): support fee per credit, per-course cap, application, printing and graduation fees, seeded from the manual and marked `[confirm]` (the manual states the cap as both $300 and $400).
 - `fee_tally(term)` (office only): per offering, enrolled students × credits × support fee, plus a term total. UI: office page "수수료 집계" with print.
+
+## Role split (migration 20270116000000)
+- `profiles.admin_title` (NULL/`director`/`registrar`): untitled office accounts count as Director. Director-only: syllabus review/reopen, fee rates, `set_admin_title`. Registrar keeps records, enrolment and admissions.
+- `offering_instructors`: assistant instructors per offering. `teaches()` / `teaches_student()` include assistants; `teaches_primary()` (offerings.professor_id) is required to submit the syllabus and final grades.
+- UI: Academic structure → "사무국 직함", offering drawer → "주 강사 · 보조 강사".
+
+## Application fields (no migration; stored in `applications.answers`)
+- Added: `birth_date` (18+ enforced by the Edge Function), `years_christian` (≥1), `pastor_name`, `pastor_email` (church endorsement; the automatic request email waits for email setup), `ref1_*` (required) and `ref2_*`, `enrollment_type` (`credit`|`audit`), `other_school` (dual enrolment), `ethics` (Ethical Conduct Standard).
+- **The `submit-application` Edge Function must be redeployed** (paste `supabase/dashboard/submit-application.ts`) or the new form is rejected.
