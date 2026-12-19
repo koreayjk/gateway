@@ -127,7 +127,7 @@ const NAV = {
 const TABS = { student: ['dashboard', 'courses', 'assignments', 'exams', 'grades'], professor: ['dashboard', 'courses', 'bank', 'videos', 'calendar'], admin: ['dashboard', 'admissions', 'students', 'offerings', 'attendance'] };
 // a real admin account also gets the live academic-structure screen (js/portal/live.js)
 const LIVE_TABS = ['dashboard', 'academics', 'finals', 'comms', 'admissions'];
-const liveNav = r => r === 'admin' && P.me.live ? [...NAV.admin.slice(0, 6), ['academics', '학사 구조 (실제)', 'Academic structure (live)', 'book'], ['finals', '성적 확정 (실제)', 'Final grades (live)', 'grade'], ['comms', '공지·증명서 (실제)', 'Notices & documents (live)', 'cal'], ...NAV.admin.slice(6)] : NAV[r];
+const liveNav = r => r === 'admin' && P.me.live ? [...NAV.admin.slice(0, 6), ['academics', '학사 구조 (실제)', 'Academic structure (live)', 'book'], ['finals', '성적 확정 (실제)', 'Final grades (live)', 'grade'], ['syllabi', '강의계획서 승인', 'Syllabus approval', 'doc'], ['comms', '공지·증명서 (실제)', 'Notices & documents (live)', 'cal'], ...NAV.admin.slice(6)] : NAV[r];
 const ROLE_LBL = { student: ['학생', 'Student'], professor: ['교수', 'Faculty'], admin: ['행정실', 'Academic office'] };
 function badge(id) { const r = P.me.role; if (P.me.live && r !== 'admin') return 0; if (r === 'admin') { if (id === 'admissions') return P.db.apps.filter(a => ['applied', 'docs'].includes(a.stage)).length; if (id === 'documents') return P.db.docs.filter(d => d.status === 'pending').length }
   if (r === 'professor' && id === 'courses') return P.db.subs.filter(u => P.db.offs.find(o => o.id === P.db.assigns.find(a => a.id === u.a).off).prof === P.me.id && u.score == null).length;

@@ -100,3 +100,10 @@ another student's submission, or submit after the deadline.
 
 ## 수료증·디플로마 (achievements)
 `programs.level` = certificate | diploma | leadership_diploma. `achievement_audit(student)`: 디플로마·리더십 디플로마는 각자 계산하고, 수료증은 가장 완성도 높은 것부터 채우며 **완성된 수료증이 쓴 과목은 다른 수료증에 쓰이지 않음**(매뉴얼 §9). 요건 과목이 없는 과정은 어떤 이수 과목이든 인정(예: 아무 4과목). 미완성 수료증은 과목을 잡아두지 않음. 근사 계산이며 최종 인정은 Gateway [확인]. 수료증별 필수 과목은 Academic Catalog를 받으면 관리자 화면(과정 → 필수·선택 과목)에서 입력.
+
+## Syllabi (migration 20270114000000)
+- `syllabi` (one per offering): status `draft | submitted | approved | returned`, instructor fields (contact, meeting_times, components, assignments, late_policy, schedule, bibliography), `submitted_at`, `reviewed_at/by`, `review_note`.
+- Locked template fields (title, code, credits, description, grading scale) are never stored; they are read from `courses` and `grade_scale`.
+- RLS: read by the office, the offering's professor and enrolled students; the professor inserts/updates only while `draft` or `returned`; status is changed only through RPCs.
+- RPCs: `submit_syllabus` (professor; GW301 if required fields are empty), `review_syllabus(approve, note)` (office; note required when returning), `reopen_syllabus` (office), `syllabus_due` (term start − 42 days; late submissions are flagged, not blocked).
+- UI: professor tab "강의계획서" (`js/portal/live-syllabi.js`), office page "강의계획서 승인".

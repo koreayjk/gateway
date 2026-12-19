@@ -21,3 +21,4 @@ psql -f supabase/tests/rls_test_attendance.sql
 psql -f supabase/tests/rls_test_cohorts.sql
 psql -f supabase/tests/rls_test_protected.sql
 psql -f supabase/tests/rls_test_achievements.sql
+psql -f supabase/tests/rls_test_syllabi.sql
