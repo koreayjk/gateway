@@ -30,3 +30,4 @@ psql -f supabase/tests/rls_test_tracks.sql
 psql -f supabase/tests/rls_test_calendar.sql
 psql -f supabase/tests/rls_test_audience.sql
 psql -f supabase/tests/rls_test_protected_names.sql
+psql -f supabase/tests/rls_test_budget.sql

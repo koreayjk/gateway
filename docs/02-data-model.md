@@ -160,3 +160,7 @@ another student's submission, or submit after the deadline.
 
 - Professors no longer read a protected student's profile (`profiles_select_taught` excludes them; helper `is_protected_student`). The portal shows the student number where the lookup is empty (`P.withMasked`), and `message_contacts()` returns the number instead of the name for professors. The office sees everything; a Berea Leader keeps names (they run the local group) but never an email.
 - ID + password sign-in: the Edge Function `create-protected-student` (office only; paste `supabase/dashboard/create-protected-student.ts`, Verify JWT may stay on) creates a confirmed account with the internal address `<student number, lower case>@id.example.org` and a `student_records` row with `protected = true`. The portal login accepts "email or student ID" and maps an ID (no `@`) to that address (`loginEmail` in `js/portal/core.js`). Such accounts cannot reset by email; the office resets them.
+
+## Center budget (migration `20270123000000_center_budget.sql`)
+
+`budget_lines(term, kind income|expense, label, country_code, qty, unit_usd, note)`. Every office account reads; only the Center Director writes (`is_director()`). The portal page "센터 예산" shows income, expenses, balance, balance by country, and can add the term's ADVANCE support fee (from `fee_tally`) as an expense line. All figures are USD and `[confirm]`.

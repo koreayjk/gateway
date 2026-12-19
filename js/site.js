@@ -49,7 +49,7 @@ ${NAV.map(n => `<a href="${root}${n[0]}/">${L(n[1], n[2])}</a>`).join('')}<a hre
 <div><h2>${L('탐색', 'Explore')}</h2><ul>${NAV.map(n => `<li><a href="${root}${n[0]}/">${L(n[1], n[2])}</a></li>`).join('')}</ul></div>
 <div><h2>${L('재학생·교수', 'Community')}</h2><ul><li><a href="${root}portal/">${L('학생 포털', 'Student portal')}</a></li><li><a href="${root}portal/#professor">${L('교수 포털', 'Faculty portal')}</a></li><li><a href="${root}portal/#admin">${L('행정실', 'Academic office')}</a></li></ul></div>
 <div><h2>${L('연락', 'Contact')}</h2><ul><li>Hyeok Kim</li><li><a href="mailto:go4thevision@gmail.com">go4thevision@gmail.com</a></li><li>South Korea</li></ul></div>
-</div><div class="fb"><span>© 2026 ${L('디자인 제안 — Gateway Asia Bible Institute · ADVANCE', 'Design proposal — Gateway Asia Bible Institute · ADVANCE')}</span><span>${L('Gateway 이름·로고는 본교 승인 후 사용합니다.', 'The Gateway name and logo are used only after approval.')}</span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+</div><div class="fb"><span>© 2026 ${L('디자인 제안 — Gateway Asia Bible Institute · ADVANCE', 'Design proposal — Gateway Asia Bible Institute · ADVANCE')}</span><span>${L('Gateway 로고는 ADVANCE 사무국의 사용 승인을 받아 사용합니다.', 'The Gateway logo is used with approval from the ADVANCE office.')}</span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>`;
     // photo slots: use img/<file> when it exists, otherwise keep the placeholder
     document.querySelectorAll('.ph[data-src]').forEach(f => { const im = new Image(); im.alt = ''; im.onload = () => { f.insertBefore(im, f.firstChild); f.classList.add('has') }; im.src = root + f.dataset.src });
     // scroll reveal

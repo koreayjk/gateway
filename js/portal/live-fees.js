@@ -16,7 +16,7 @@ ${tally ? `<div class="tw" id="fePrint"><table class="t"><thead><tr><th>${T('과
   AV.fees = () => !live() ? { title: T('수수료 집계', 'Fee tally'), html: `<div class="empty">${T('실제 계정에서만 사용할 수 있습니다', 'Available for real accounts only')}</div>` } : ({ title: T('수수료 집계', 'Fee tally'), html: '<div id="fe"><div class="empty">…</div></div>', after: async () => { const el = $('#fe'); try { await load(el) } catch (e) { el.innerHTML = `<div class="callout">${T('불러오지 못했습니다. 마이그레이션(20270115000000_fee_tally.sql)을 확인하세요.', 'Could not load. Check migration 20270115000000_fee_tally.sql.')}</div>` } } });
   Object.assign(P.ACT, {
     feTerm: el => { S.tid = el.value; P.render() },
-    fePrint: () => window.print(),
+    fePrint: () => P.printSheet($('#fePrint')),
     feRate: async f => { const { error } = await sb().from('fee_rates').update({ amount_usd: Number(new FormData(f).get('amt')) }).eq('code', f.dataset.code); if (error) return toast(T('저장할 수 없습니다: ', 'Cannot save: ') + error.message); toast(T('저장했습니다', 'Saved')); P.render() }
   });
 })();
