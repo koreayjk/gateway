@@ -134,3 +134,13 @@ another student's submission, or submit after the deadline.
 - `programs.min_gpa` defaults to 1.70 (C-, the manual's minimum for graduation); existing programs without a value were set to it.
 - Retakes: `academic_rows` marks only the best attempt of a course as counting toward GPA; the transcript still lists every attempt.
 - `graduation_applications` (student, program, English `printed_name`, status submitted → approved → issued, or rejected with a note). RPCs `apply_graduation` (student; program must be complete in `achievement_audit`; GW501/GW502) and `review_graduation` (office; GW503). UI: student card under Grades, office page "졸업 신청". The official certificate is issued by Gateway; this records the center copy.
+
+## Course tracks and the 4-semester plan (migration `20270119000000_tracks.sql`)
+
+- `tracks` — two seeded rows, all values `[확인]` and editable by the office: **KR** (Korean course: offline intensive, two courses a term, each finished in one week, one week in the first half and one in the second half; work is submitted online) and **INT** (international course: Zoom, two courses a term over 15–16 weeks, weekly deadlines). Columns: `delivery`, `semesters` (4), `courses_per_term` (2), `weeks_per_term` (15), `grace_days` (INT default 7, KR none).
+- `track_plan(track, semester_no, course, position)` — the office picks the courses of each semester. A trigger refuses a third course in a semester (`GW601`) and a semester beyond the track length (`GW602`); a course appears once per track. Readable by every signed-in user, so a student sees their own plan.
+- `cohorts.track_id` — a student's track is their cohort's track.
+- `offerings.session_start/session_end` — the intensive week of a Korean-track course.
+- `submit_assignment` — on a track with `grace_days`, work handed in after the deadline but inside the window is accepted, flagged late, and takes the assignment's late penalty (default 0). After the window it is refused (`GW001`) and the work stays at 0. Tracks without grace keep the old rule (`allow_late`).
+- `create_weekly_modules(offering, start_date, weeks)` — creates Week 1..N opening a week apart; existing weeks are kept. Weeks default to the track's `weeks_per_term`.
+- UI: office Academic structure → "코스 트랙" (track settings and the semester × course grid), track select on the cohort form, intensive-week dates on the offering form; professor Lessons tab → "주차 자동 생성"; student Grades page → "학기별 수강 계획".
