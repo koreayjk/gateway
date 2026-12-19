@@ -107,3 +107,7 @@ another student's submission, or submit after the deadline.
 - RLS: read by the office, the offering's professor and enrolled students; the professor inserts/updates only while `draft` or `returned`; status is changed only through RPCs.
 - RPCs: `submit_syllabus` (professor; GW301 if required fields are empty), `review_syllabus(approve, note)` (office; note required when returning), `reopen_syllabus` (office), `syllabus_due` (term start − 42 days; late submissions are flagged, not blocked).
 - UI: professor tab "강의계획서" (`js/portal/live-syllabi.js`), office page "강의계획서 승인".
+
+## Fee tally (migration 20270115000000)
+- `fee_rates` (office only): support fee per credit, per-course cap, application, printing and graduation fees, seeded from the manual and marked `[confirm]` (the manual states the cap as both $300 and $400).
+- `fee_tally(term)` (office only): per offering, enrolled students × credits × support fee, plus a term total. UI: office page "수수료 집계" with print.
