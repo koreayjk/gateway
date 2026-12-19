@@ -64,7 +64,7 @@ test('faculty: cards open a detail dialog, Escape closes it, no face-revealing n
   await expect(page.locator('body')).not.toContainText('김혁');
   await page.locator('.fac').first().click();
   await expect(page.locator('#facModal [role=dialog]')).toBeVisible();
-  await expect(page.locator('#facModal')).toContainText('교무처장');
+  await expect(page.locator('#facModal')).toContainText('강사');
   await page.keyboard.press('Escape');
   await expect(page.locator('#facModal')).toHaveCount(0);
 });
