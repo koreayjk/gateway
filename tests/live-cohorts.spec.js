@@ -77,3 +77,18 @@ test('live: protected students are marked in bulk and in the detail drawer, and 
   expect(await page.evaluate(() => __calls.filter(c => c[0] === 'set_student_protected').pop()[1])).toEqual({ p_students: ['s1'], p_value: false });
   expect(errs).toEqual([]);
 });
+
+test('live: a program has a level and its requirement courses can be set', async ({ page }) => {
+  const errs = await open(page);
+  await page.evaluate(() => { P.sb.from('programs'); location.hash = '#/academics/programs' });
+  await page.click('[data-act=acTab][data-t=programs]');
+  await page.click('[data-act=acForm][data-k=programs]:not([data-id])');
+  await expect(page.locator('form[data-submit=acSave] select[name=level]')).toBeVisible();
+  await page.selectOption('select[name=level]', 'diploma'); await page.fill('input[name=code]', 'cmd'); await page.fill('input[name=name]', 'Christian Ministry'); await page.fill('input[name=total_credits]', '24');
+  await page.click('form[data-submit=acSave] .btn.dk');
+  expect(await page.evaluate(() => __calls.find(c => c[0] === 'insert:programs')[1])).toMatchObject({ code: 'CMD', level: 'diploma', total_credits: 24 });
+  await page.click('[data-act=progReq]'); await expect(page.locator('form[data-submit=progReqSave]')).toContainText('TST-101');
+  await page.selectOption('form[data-submit=progReqSave] select', 'required'); await page.click('form[data-submit=progReqSave] .btn.dk');
+  expect(await page.evaluate(() => __calls.find(c => c[0] === 'insert:program_requirements')[1])).toMatchObject([{ course_id: 'c1', kind: 'required' }]);
+  expect(errs).toEqual([]);
+});

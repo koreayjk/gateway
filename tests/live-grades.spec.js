@@ -38,6 +38,7 @@ const STUB = role => {
     if (name === 'finalize_grades') { DB.enrollments.forEach(e => { const d = DB.final_drafts.find(x => x.student_id === e.student_id); e.final_score = d.score; e.final_letter = d.score >= 90 ? 'A' : d.score >= 80 ? 'B' : 'F' }); setStatus(a.p_offering, 'finalized'); return { data: 2, error: null } }
     if (name === 'correct_grade') { const e = DB.enrollments.find(x => x.student_id === a.p_student); DB.grade_history.push({ student_id: a.p_student, offering_id: a.p_offering, kind: 'correct', old_letter: e.final_letter, old_score: e.final_score, new_letter: 'A', new_score: a.p_score, reason: a.p_reason, changed_at: new Date().toISOString() }); e.final_score = a.p_score; e.final_letter = 'A'; return { data: null, error: null } }
     if (name === 'transcript') return { data: { student: { student_no: 'S-1', name: 'Test Student' }, cumulative: { gpa: 3.5, credits_earned: 3 }, terms: [{ term_id: 't1', code: 'T1', name: 'Term 1', gpa: 3.5, credits_earned: 3, courses: [{ code: 'TST-101', title: 'Test Course', credits: 3, score: 85, letter: 'B', points: 3, counts_gpa: true }, { code: 'TST-102', title: 'Running Course', credits: 3, score: null, letter: null }] }] }, error: null };
+    if (name === 'achievement_audit') return { data: { gpa: 3.5, items: [{ code: 'MEC', name: 'Ministry Essentials', name_ko: null, level: 'certificate', total_credits: 12, counted: 3, required_total: 0, required_missing: [], gpa_ok: null, complete: false }, { code: 'ICS', name: 'Intro Christian Studies', name_ko: null, level: 'certificate', total_credits: 3, counted: 3, required_total: 0, required_missing: [], gpa_ok: null, complete: true }] }, error: null };
     if (name === 'degree_audit') return { data: { program: { code: 'PRG', name: 'Program', total_credits: 6, min_gpa: null }, credits_earned: 3, gpa: 3.5, required: [{ code: 'TST-101', done: true }], checks: { credits: false, gpa: null, required: true }, unset: ['min_gpa'], eligible: false }, error: null };
     return { data: null, error: null } };
   P.sb = { from: t => new Q(t), rpc: (nm, a) => Promise.resolve(rpc(nm, a)), storage: { from: () => ({}) } };
@@ -52,6 +53,7 @@ test('student: transcript, GPA and degree progress (unset rules are flagged, not
   const errs = watch(page); await open(page, 'student');
   await expect(page.locator('#lg')).toContainText('3.50'); await expect(page.locator('#lg')).toContainText('TST-101'); await expect(page.locator('#lg')).toContainText('진행 중');
   await expect(page.locator('#lg')).toContainText('미충족'); await expect(page.locator('#lg')).toContainText('기준 미설정'); await expect(page.locator('#lg')).toContainText('S-1');
+  await expect(page.locator('#lg')).toContainText('Ministry Essentials'); await expect(page.locator('#lg')).toContainText('신청 가능');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gr-student-${page.viewportSize().width}.png` });
   expect(errs).toEqual([]);
 });
