@@ -14,7 +14,8 @@
     e.preventDefault(); const d = new FormData(form);
     if (!form.checkValidity()) { form.reportValidity(); return }
     if (!token) return say('자동 입력 방지 확인을 완료해 주세요.', 'Please complete the captcha.');
-    const answers = { full_name: d.get('full_name'), email: d.get('email'), church: d.get('church'), agree: d.get('agree') === 'on', phone: d.get('phone'), country: d.get('country'), ministry_area: d.get('ministry_area'), statement: d.get('statement') };
+    const answers = { full_name: d.get('full_name'), email: d.get('email'), church: d.get('church'), agree: d.get('agree') === 'on', phone: d.get('phone'), country: d.get('country'), ministry_area: d.get('ministry_area'), statement: d.get('statement'), ethics: d.get('ethics') === 'on' };
+    ['birth_date', 'years_christian', 'pastor_name', 'pastor_email', 'enrollment_type', 'other_school', 'ref1_name', 'ref1_contact', 'ref2_name', 'ref2_contact'].forEach(k => { answers[k] = d.get(k) });
     Object.keys(answers).forEach(k => { if (answers[k] === '') delete answers[k] });
     btn.disabled = true; say('보내는 중…', 'Sending…', false);
     try {

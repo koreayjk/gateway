@@ -19,9 +19,9 @@ test('dashboard single-file invite function is up to date and self-contained', a
 
 test('submit-application validation: required fields, normalisation, no extra keys', async () => {
   const { validateApplication: v } = await import('../supabase/functions/submit-application/validate.mjs');
-  const good = { answers: { full_name: ' Kim Minjun ', email: ' Minjun@Example.ORG ', church: 'Grace Church', ministry_area: 'missions', agree: true, password: 'x', extra: 'y' }, lang: 'en', token: 't' };
+  const good = { answers: { full_name: ' Kim Minjun ', email: ' Minjun@Example.ORG ', church: 'Grace Church', ministry_area: 'missions', agree: true, ethics: true, birth_date: '1990-05-01', years_christian: '5', pastor_name: 'Pastor Lee', pastor_email: 'P@Example.org', ref1_name: 'R', ref1_contact: 'r@example.org', password: 'x', extra: 'y' }, lang: 'en', token: 't' };
   const r = v(good); expect(r.ok).toBe(true);
-  expect(r.value.answers).toEqual({ full_name: 'Kim Minjun', email: 'minjun@example.org', church: 'Grace Church', ministry_area: 'missions', agree: true });   // unknown keys are dropped
+  expect(r.value.answers).toEqual({ full_name: 'Kim Minjun', email: 'minjun@example.org', church: 'Grace Church', ministry_area: 'missions', agree: true, ethics: true, birth_date: '1990-05-01', years_christian: 5, pastor_name: 'Pastor Lee', pastor_email: 'p@example.org', enrollment_type: 'credit', ref1_name: 'R', ref1_contact: 'r@example.org' });   // unknown keys are dropped
   expect(v({ ...good, token: '' }).ok).toBe(false);                                                // captcha token required
   expect(v({ ...good, answers: { ...good.answers, agree: false } }).ok).toBe(false);
   expect(v({ ...good, answers: { ...good.answers, email: 'nope' } }).ok).toBe(false);
@@ -29,6 +29,11 @@ test('submit-application validation: required fields, normalisation, no extra ke
   expect(v({ ...good, answers: { ...good.answers, ministry_area: 'astronaut' } }).ok).toBe(false);
   expect(v({ ...good, answers: { ...good.answers, full_name: 'x'.repeat(121) } }).ok).toBe(false);
   expect(v({ ...good, lang: 'zh' }).ok).toBe(false);
+  const bad = o => v({ ...good, answers: { ...good.answers, ...o } }).ok;
+  const y = new Date().getUTCFullYear(); expect(bad({ birth_date: (y - 17) + '-01-01' })).toBe(false); expect(bad({ birth_date: 'nope' })).toBe(false);   // 18 or older
+  expect(bad({ years_christian: '0' })).toBe(false); expect(bad({ years_christian: '' })).toBe(false); expect(bad({ pastor_email: 'x' })).toBe(false); expect(bad({ pastor_name: '' })).toBe(false);
+  expect(bad({ ethics: false })).toBe(false); expect(bad({ ref1_contact: '' })).toBe(false); expect(bad({ ref2_name: 'Only name' })).toBe(false); expect(bad({ enrollment_type: 'vip' })).toBe(false);
+  expect(bad({ enrollment_type: 'audit', other_school: 'Center X', ref2_name: 'R2', ref2_contact: 'r2@example.org' })).toBe(true);
   expect(v(null).ok).toBe(false); expect(v({ token: 't' }).ok).toBe(false);
 });
 test('dashboard single-file submit-application function is up to date and self-contained', async () => {

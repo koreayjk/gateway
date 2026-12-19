@@ -5,7 +5,9 @@
   const must = r => { if (r.error) throw r.error; return r.data };
   const STAGES = [['inquiry', '문의', 'Inquiry'], ['applied', '지원', 'Applied'], ['docs', '서류', 'Documents'], ['interview', '면접', 'Interview'], ['admitted', '합격', 'Admitted'], ['enrolled', '등록', 'Enrolled'], ['declined', '종료', 'Closed']];
   const AREA = { preaching: ['설교', 'Preaching'], missions: ['선교', 'Missions'], leadership: ['리더십', 'Leadership'], discipleship: ['제자훈련', 'Discipleship'], youth: ['청소년 사역', 'Youth ministry'], other: ['기타', 'Other'] };
-  const ANS = { statement: ['지원 동기', 'Statement'], agree: ['동의', 'Agreed (18+, 1 year as a believer)'] };
+  const ANS = { birth_date: ['생년월일', 'Date of birth'], years_christian: ['신앙 햇수', 'Years as a Christian'], pastor_name: ['담임목사', 'Pastor'], pastor_email: ['담임목사 이메일 (추천서 요청 대상)', 'Pastor email (for the church endorsement)'],
+    ref1_name: ['추천인 1', 'Reference 1'], ref1_contact: ['추천인 1 연락처', 'Reference 1 contact'], ref2_name: ['추천인 2', 'Reference 2'], ref2_contact: ['추천인 2 연락처', 'Reference 2 contact'],
+    enrollment_type: ['수강 형태', 'Enrolment type'], other_school: ['다른 센터·학교 등록', 'Other center / school'], statement: ['지원 동기', 'Statement'], ethics: ['윤리강령 동의', 'Accepted the Ethical Conduct Standard'], agree: ['동의', 'Agreed (18+, 1 year as a believer)'] };
   const st = k => { const s = STAGES.find(x => x[0] === k) || [k, k, k]; return T(s[1], s[2]) };
   const area = k => k ? (AREA[k] ? T(...AREA[k]) : k) : '';
   const fail = e => toast(e.code === '42501' ? T('권한이 없습니다', 'Not allowed') : T('처리할 수 없습니다: ', 'Cannot do this: ') + e.message);

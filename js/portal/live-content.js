@@ -29,7 +29,8 @@
   async function loadMine() {   // the signed-in user's offerings (student: enrolled; professor: teaching) with course + term + people
     const uid = P.me.uid, teach = P.me.role === 'professor';
     let offs;
-    if (teach) { const r = await sb().from('offerings').select('*').eq('professor_id', uid); if (r.error) throw r.error; offs = r.data }
+    if (teach) { let ids = []; try { const a = await sb().from('offering_instructors').select('offering_id').eq('professor_id', uid); ids = (a.error ? [] : a.data || []).map(x => x.offering_id) } catch (e) { /* migration 20270116 not applied yet */ }   // assistants see their courses too
+      const [r, r2] = await Promise.all([sb().from('offerings').select('*').eq('professor_id', uid), ids.length ? sb().from('offerings').select('*').in('id', ids) : { data: [] }]); if (r.error) throw r.error; offs = [...r.data, ...(r2.data || [])] }
     else { const e = await sb().from('enrollments').select('offering_id').eq('student_id', uid).eq('status', 'enrolled'); if (e.error) throw e.error;
       const ids = e.data.map(x => x.offering_id); if (!ids.length) return { offs: [], course: {}, term: {}, prof: {} };
       const r = await sb().from('offerings').select('*').in('id', ids); if (r.error) throw r.error; offs = r.data }
