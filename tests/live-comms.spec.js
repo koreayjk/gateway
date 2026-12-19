@@ -8,6 +8,7 @@ const STUB = role => {
   const uid = { student: 'u-stu', professor: 'u-prof', admin: 'u-ad' }[role];
   const DB = {
     profiles: [{ id: 'u-prof', role: 'professor', full_name: 'Test Professor' }, { id: 'u-stu', role: 'student', full_name: 'Test Student' }, { id: 'u-ad', role: 'admin', full_name: 'Office' }],
+    cohorts: [{ id: 'k1', number: 1, name: 'Cohort 1', name_ko: '1기' }], bereas: [{ id: 'b1', country_code: 'MM', country_name: 'Myanmar', name: 'Yangon', leader_id: null }], tracks: [],
     courses: [{ id: 'c1', code: 'TST-101', title: 'Test Course', credits: 3 }], terms: [{ id: 't1', code: 'T1' }], programs: [{ id: 'p1', code: 'PRG', name: 'Program' }],
     offerings: [{ id: 'o1', course_id: 'c1', term_id: 't1', professor_id: 'u-prof', section: '1' }], enrollments: [{ student_id: 'u-stu', offering_id: 'o1', status: 'enrolled' }],
     modules: [], lessons: [], lesson_progress: [], assignments: [],
@@ -92,4 +93,14 @@ test('office: creates a one-page Letter transcript from the live record, with th
   const c = page.locator('#cert'); await expect(c).toContainText('OFFICIAL TRANSCRIPT'); await expect(c).toContainText('Test Student'); await expect(c).toContainText('S100'); await expect(c).toContainText('TST-101'); await expect(c).toContainText('Cohort 1'); await expect(c).toContainText('4.00');
   await expect(c.locator('img[alt="Gateway Seminary"]')).toBeVisible(); expect(await c.evaluate(e => [e.offsetWidth, e.scrollHeight])).toEqual([816, 1056]);
   await page.click('.md [data-act=dcIssue][data-id=d1]'); await expect(page.locator('.md input[type=file]')).toBeVisible(); expect(errs).toEqual([]);
+});
+
+test('office: a notice can go to a cohort or a Berea', async ({ page }) => {
+  const errs = watch(page); await open(page, 'admin');
+  await page.click('[data-act=lmNewsEdit]'); await page.fill('.md input[name=title]', 'Cohort news'); await page.fill('.md textarea[name=body]', 'Hello'); await page.selectOption('.md select[name=audience]', 'cohort');
+  await expect(page.locator('.md [data-for=cohort]')).toBeVisible(); await expect(page.locator('.md [data-for=berea]')).toBeHidden(); await page.click('.md form .btn.dk');
+  await expect.poll(() => page.evaluate(() => (__DB.announcements.find(a => a.title === 'Cohort news') || {}).cohort_id)).toBe('k1');
+  await page.click('[data-act=lmNewsEdit]'); await page.fill('.md input[name=title]', 'Berea news'); await page.fill('.md textarea[name=body]', 'Hi'); await page.selectOption('.md select[name=audience]', 'berea'); await page.click('.md form .btn.dk');
+  await expect.poll(() => page.evaluate(() => (__DB.announcements.find(a => a.title === 'Berea news') || {}).berea_id)).toBe('b1');
+  await expect(page.locator('#lm')).toContainText('Yangon'); expect(errs).toEqual([]);
 });

@@ -61,6 +61,7 @@ table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#fafbfd}
 .in,.sel,.ta{padding:10px 14px;border-radius:12px;border:1px solid var(--lineD);background:#fff;font:inherit;font-size:14px;color:var(--ink);min-width:0}
 .ta{min-height:110px;width:100%;resize:vertical}
 .fl{display:grid;gap:6px;font-size:12.5px;font-weight:600;color:#444a5c}
+.fl[hidden]{display:none}
 .fl .in,.fl .sel,.fl .ta{font-weight:400}
 .frm{display:grid;gap:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
