@@ -32,3 +32,5 @@ psql -f supabase/tests/rls_test_audience.sql
 psql -f supabase/tests/rls_test_protected_names.sql
 psql -f supabase/tests/rls_test_budget.sql
 psql -f supabase/tests/rls_test_catalog_seed.sql
+psql -f supabase/tests/rls_test_admission_docs.sql
+psql -f supabase/tests/rls_test_catalog_audit.sql
