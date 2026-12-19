@@ -149,3 +149,9 @@ another student's submission, or submit after the deadline.
 
 - `seed_term_events(term)` (office only) adds the term start and end, the syllabus deadline (start − 42 days, for professors) and each offering's intensive week to `events`. Safe to run twice: an event with the same title and start is not added again.
 - Portal: Calendar tab → "학기 일정 자동 채우기" (office) and ".ics 내려받기" (everyone, only the events they may see). `P.icsText(rows)` builds the RFC 5545 file in the browser.
+
+## Group notices (migration `20270121000000_audience_groups.sql`)
+
+- `announcements` and `events` accept audiences `cohort`, `track` and `berea` (with `cohort_id` / `track_id` / `berea_id`; a check keeps audience and id in step).
+- Students see notices for their own cohort, their cohort's track and their own Berea. The office posts to any group; a Berea Leader posts only to the Berea they lead and also sees it.
+- `can_see_audience(…6 args)` and `can_post_audience(aud, offering, berea)` wrap the earlier helpers; all four policies per table were recreated on them.

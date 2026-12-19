@@ -28,3 +28,4 @@ psql -f supabase/tests/rls_test_berea.sql
 psql -f supabase/tests/rls_test_graduation.sql
 psql -f supabase/tests/rls_test_tracks.sql
 psql -f supabase/tests/rls_test_calendar.sql
+psql -f supabase/tests/rls_test_audience.sql
