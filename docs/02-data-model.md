@@ -155,3 +155,8 @@ another student's submission, or submit after the deadline.
 - `announcements` and `events` accept audiences `cohort`, `track` and `berea` (with `cohort_id` / `track_id` / `berea_id`; a check keeps audience and id in step).
 - Students see notices for their own cohort, their cohort's track and their own Berea. The office posts to any group; a Berea Leader posts only to the Berea they lead and also sees it.
 - `can_see_audience(…6 args)` and `can_post_audience(aud, offering, berea)` wrap the earlier helpers; all four policies per table were recreated on them.
+
+### Protected students, follow-ups (migration `20270122000000_protected_names.sql`)
+
+- Professors no longer read a protected student's profile (`profiles_select_taught` excludes them; helper `is_protected_student`). The portal shows the student number where the lookup is empty (`P.withMasked`), and `message_contacts()` returns the number instead of the name for professors. The office sees everything; a Berea Leader keeps names (they run the local group) but never an email.
+- ID + password sign-in: the Edge Function `create-protected-student` (office only; paste `supabase/dashboard/create-protected-student.ts`, Verify JWT may stay on) creates a confirmed account with the internal address `<student number, lower case>@id.example.org` and a `student_records` row with `protected = true`. The portal login accepts "email or student ID" and maps an ID (no `@`) to that address (`loginEmail` in `js/portal/core.js`). Such accounts cannot reset by email; the office resets them.

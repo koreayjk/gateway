@@ -42,3 +42,17 @@ test('dashboard single-file submit-application function is up to date and self-c
   expect(fs.readFileSync(__dirname + '/../supabase/dashboard/submit-application.ts', 'utf8')).toBe(built);   // run: node supabase/build-dashboard-function.mjs
   expect(built).not.toMatch(/from '\.\/validate\.mjs'/); expect(built).not.toMatch(/^export /m); expect(built).toContain('function validateApplication');
 });
+
+test('create-protected-student: validation and the single-file build', async () => {
+  const { validateProtected } = await import('../supabase/functions/create-protected-student/validate.mjs');
+  const ok = validateProtected({ student_no: ' mm-2701 ', full_name: 'Student A', password: 'longenough1' });
+  expect(ok.ok).toBe(true); expect(ok.value).toMatchObject({ student_no: 'MM-2701', email: 'mm-2701@id.example.org' });
+  expect(validateProtected({ student_no: 'a', full_name: 'x', password: 'longenough1' }).ok).toBe(false);
+  expect(validateProtected({ student_no: 'MM', full_name: 'x', password: 'longenough1' }).ok).toBe(false);
+  expect(validateProtected({ student_no: 'MM-2701', full_name: '', password: 'longenough1' }).ok).toBe(false);
+  expect(validateProtected({ student_no: 'MM-2701', full_name: 'x', password: 'short' }).ok).toBe(false);
+  expect(validateProtected({ student_no: 'MM 27', full_name: 'x', password: 'longenough1' }).ok).toBe(false);
+  const { build } = await import('../supabase/build-dashboard-function.mjs'); const fs = require('fs'); const built = build('create-protected-student');
+  expect(fs.readFileSync(__dirname + '/../supabase/dashboard/create-protected-student.ts', 'utf8')).toBe(built);
+  expect(built).not.toMatch(/from '\.\/validate\.mjs'/); expect(built).not.toMatch(/^export /m);
+});
