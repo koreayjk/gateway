@@ -24,3 +24,4 @@ psql -f supabase/tests/rls_test_achievements.sql
 psql -f supabase/tests/rls_test_syllabi.sql
 psql -f supabase/tests/rls_test_fees.sql
 psql -f supabase/tests/rls_test_roles.sql
+psql -f supabase/tests/rls_test_berea.sql

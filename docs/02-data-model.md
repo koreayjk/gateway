@@ -120,3 +120,11 @@ another student's submission, or submit after the deadline.
 ## Application fields (no migration; stored in `applications.answers`)
 - Added: `birth_date` (18+ enforced by the Edge Function), `years_christian` (≥1), `pastor_name`, `pastor_email` (church endorsement; the automatic request email waits for email setup), `ref1_*` (required) and `ref2_*`, `enrollment_type` (`credit`|`audit`), `other_school` (dual enrolment), `ethics` (Ethical Conduct Standard).
 - **The `submit-application` Edge Function must be redeployed** (paste `supabase/dashboard/submit-application.ts`) or the new form is rejected.
+
+## Berea groups (migration 20270117000000)
+- Concept: `docs/07-베뢰아-운영모델.pdf` (KO + EN). Institute → country → **Berea** (learning group, Acts 17:11) → students. Never call a group a "branch", "center" or "campus" (ADVANCE naming rules).
+- `bereas` (country_code, names, leader_id → professor account, active); `student_records.berea_id` (office only, `set_student_berea`); `offerings.berea_id` (NULL = shared Zoom class, set = Berea-only class); `courses.is_core` (taught live by the Institute).
+- `study_plan_items` (student, course, planned term): written by the student's Berea leader or the office, read by the student.
+- RPCs: `berea_overview(berea)` (leader/office dashboard: credits earned, in progress, plan; protected students never show an email), `leader_enroll` (leader enrols own students; shared or own-Berea classes only). `enroll_student` is now a thin office-only wrapper over `enroll_student_core`, which also refuses another Berea's local class.
+- UI: office → Academic structure → "베뢰아" tab, bulk assign on Students, Berea select on the offering form, "핵심 과목" on the course form; professor → "베뢰아" page (leader); student → "내 이수 계획" under Grades.
+- Limitation: a leader is a professor-role account (the invite function supports student/professor/admin only).
