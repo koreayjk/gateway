@@ -144,3 +144,8 @@ another student's submission, or submit after the deadline.
 - `submit_assignment` — on a track with `grace_days`, work handed in after the deadline but inside the window is accepted, flagged late, and takes the assignment's late penalty (default 0). After the window it is refused (`GW001`) and the work stays at 0. Tracks without grace keep the old rule (`allow_late`).
 - `create_weekly_modules(offering, start_date, weeks)` — creates Week 1..N opening a week apart; existing weeks are kept. Weeks default to the track's `weeks_per_term`.
 - UI: office Academic structure → "코스 트랙" (track settings and the semester × course grid), track select on the cohort form, intensive-week dates on the offering form; professor Lessons tab → "주차 자동 생성"; student Grades page → "학기별 수강 계획".
+
+## Calendar fill and .ics export (migration `20270120000000_calendar_seed.sql`)
+
+- `seed_term_events(term)` (office only) adds the term start and end, the syllabus deadline (start − 42 days, for professors) and each offering's intensive week to `events`. Safe to run twice: an event with the same title and start is not added again.
+- Portal: Calendar tab → "학기 일정 자동 채우기" (office) and ".ics 내려받기" (everyone, only the events they may see). `P.icsText(rows)` builds the RFC 5545 file in the browser.
