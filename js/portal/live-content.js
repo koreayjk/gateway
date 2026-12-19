@@ -8,6 +8,10 @@
   P.liveHooks = P.liveHooks || {};         // stuTodo(M) -> number of assignments still to hand in
   const live = () => P.me && P.me.live;
   const wrap = (V, name, fn) => { const demo = V[name]; V[name] = a => live() ? fn(a || []) : demo(a) };
+  // Protected students: the database hides their profile from professors; show the student number instead of a blank.
+  P.withMasked = async (map, ids) => { const miss = ids.filter(i => !map[i]); if (!miss.length) return map;
+    try { const r = await sb().from('student_records').select('student_id, student_no').in('student_id', miss); (r.data || []).forEach(x => { map[x.student_id] = { id: x.student_id, full_name: x.student_no, full_name_ko: x.student_no, email: null, masked: true } }) } catch (e) {}
+    return map };
   const pname = p => !p ? '–' : P.lang === 'ko' ? (p.full_name_ko || p.full_name) : p.full_name;
   const ctitle = c => !c ? '?' : P.lang === 'ko' ? (c.title_ko || c.title) : c.title;
   const by = (rows, k = 'id') => Object.fromEntries((rows || []).map(x => [x[k], x]));
@@ -144,7 +148,7 @@
       const pr = await sb().from('profiles').select('id, full_name, full_name_ko, email'); if (pr.error) throw pr.error;
       const soft = async q => { try { return (await q).data || [] } catch (e) { return [] } };   // cohorts are optional: an older database simply shows no cohort buttons
       const [rc, ch] = await Promise.all([soft(sb().from('student_records').select('student_id, cohort_id')), soft(sb().from('cohorts').select('id, number, name, name_ko').order('number'))]);
-      const roster = en.data.filter(e => e.status === 'enrolled'), pp = by(pr.data), c = M.course[o.course_id];
+      const roster = en.data.filter(e => e.status === 'enrolled'), pp = await P.withMasked(by(pr.data), en.data.filter(e => e.status === 'enrolled').map(e => e.student_id)), c = M.course[o.course_id];
       PD.coh = Object.fromEntries(rc.map(r => [r.student_id, r.cohort_id])); PD.cohorts = ch;
       const hwRows = (await sb().from('assignments').select('id, lesson_id').eq('offering_id', oid)).data || [];
       Object.assign(PD, { oid, mods: C.mods, lessons: C.lessons, roster, pp, prog: C.prog }); P.liveCourse = { oid, lessons: C.lessons };

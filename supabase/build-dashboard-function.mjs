@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const base = dirname(fileURLToPath(import.meta.url));
-export const FUNCTIONS = { 'invite-user': 'validateInvite', 'submit-application': 'validateApplication' };
+export const FUNCTIONS = { 'invite-user': 'validateInvite', 'submit-application': 'validateApplication', 'create-protected-student': 'validateProtected' };
 export function build(name = 'invite-user') {
   const fn = FUNCTIONS[name]; if (!fn) throw new Error('unknown function ' + name);
   const root = join(base, 'functions', name);
