@@ -16,6 +16,7 @@ insert into public.student_records (student_id, student_no) values (:'st1', 'S1'
 insert into public.terms (id, code, name, starts_on, ends_on) values ('22222222-0000-4000-8000-000000000001', 'T1', 'Term 1', current_date - 30, current_date + 60);
 insert into public.courses (id, code, title, credits) select ('33333333-0000-4000-8000-0000000000' || lpad(i::text, 2, '0'))::uuid, 'C' || i, 'Course ' || i, 3 from generate_series(1, 8) i;
 insert into public.offerings (id, course_id, term_id, professor_id) select ('44444444-0000-4000-8000-0000000000' || lpad(i::text, 2, '0'))::uuid, ('33333333-0000-4000-8000-0000000000' || lpad(i::text, 2, '0'))::uuid, '22222222-0000-4000-8000-000000000001', :'pr1' from generate_series(1, 8) i;
+delete from public.grade_scale;
 insert into public.grade_scale (letter, min_score, points, counts_gpa, earns_credit) values ('A', 90, 4, true, true), ('F', 0, 0, true, false);
 -- st1 passed C1..C8 (24 credits); st2 passed C1..C4 only
 insert into public.enrollments (student_id, offering_id, status, final_score, final_letter, grade_points) select :'st1', ('44444444-0000-4000-8000-0000000000' || lpad(i::text, 2, '0'))::uuid, 'enrolled', 95, 'A', 4 from generate_series(1, 8) i;
